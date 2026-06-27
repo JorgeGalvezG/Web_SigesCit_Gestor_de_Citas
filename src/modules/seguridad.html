@@ -1,0 +1,68 @@
+<!-- ══ ADMIN: SEGURIDAD Y ROLES ══ -->
+<div id="mod-seguridad" class="modulo">
+  <div class="sec-header"><div><h2>🔐 Seguridad y gestión de roles</h2><p>Administración de la matriz de roles, permisos y seguridad de la base de datos</p></div>
+    <button class="btn-rol" style="font-size:12px;padding:8px 16px;" onclick="mostrarToast('🔑 Abriendo formulario de nuevo usuario...')">+ Nuevo usuario</button>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card c-rol"><div class="lbl">Usuarios activos</div><div class="num">142</div><div class="sub"><span class="chip chip-azul">Sistema activo</span></div></div>
+    <div class="stat-card c-verde"><div class="lbl">Sesiones hoy</div><div class="num">87</div><div class="sub" style="color:var(--verde);">↑ Normal</div></div>
+    <div class="stat-card c-rojo"><div class="lbl">Accesos fallidos</div><div class="num">4</div><div class="sub"><span class="chip chip-rojo">Últimas 24h</span></div></div>
+    <div class="stat-card c-amarillo"><div class="lbl">BD — Último backup</div><div class="num" style="font-size:17px;">Hoy</div><div class="sub" style="color:var(--verde);">✔ 03:00 AM automático</div></div>
+  </div>
+
+  <!-- Matriz de permisos -->
+  <div class="card" style="margin-bottom:16px;">
+    <h3>Matriz de roles y permisos</h3>
+    <div class="perms-grid">
+      <div class="perm-card" style="border-top:3px solid #1a5fa8;">
+        <h4 style="color:#1a5fa8;">👤 Paciente</h4>
+        <div class="perm-item"><span class="perm-on">✔</span> Ver sus citas</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Agendar cita</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Cancelar su cita</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Ver historial propio</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Recibir notificaciones</div>
+        <div class="perm-item"><span class="perm-off">✗</span> Ver otros pacientes</div>
+        <div class="perm-item"><span class="perm-off">✗</span> Acceso a reportes</div>
+        <div class="perm-item"><span class="perm-off">✗</span> Gestión de usuarios</div>
+      </div>
+      <div class="perm-card" style="border-top:3px solid #0d6b4f;">
+        <h4 style="color:#0d6b4f;">🩺 Médico</h4>
+        <div class="perm-item"><span class="perm-on">✔</span> Ver agenda del día</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Ver ficha de paciente</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Registrar diagnóstico</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Ver historial clínico</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Rechazar/confirmar cita</div>
+        <div class="perm-item"><span class="perm-off">✗</span> Editar registros ajenos</div>
+        <div class="perm-item"><span class="perm-off">✗</span> Acceso a seguridad</div>
+        <div class="perm-item"><span class="perm-off">✗</span> Gestión de usuarios</div>
+      </div>
+      <div class="perm-card" style="border-top:3px solid #6b2fa8;">
+        <h4 style="color:#6b2fa8;">🛡️ Administrativo</h4>
+        <div class="perm-item"><span class="perm-on">✔</span> Gestión de citas</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Registro de pacientes</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Ver reportes médicos</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Asignar roles</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Gestión de permisos</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Seguridad BD</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Reportes de asistencia</div>
+        <div class="perm-item"><span class="perm-on">✔</span> Acceso total al sistema</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Usuarios del sistema -->
+  <div class="tabla-card" style="margin-bottom:16px;">
+    <div class="tabla-header"><h3>Usuarios registrados en el sistema</h3><input class="buscador" placeholder="🔍 Buscar usuario..."></div>
+    <table>
+      <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Último acceso</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="usuarios-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Registro de accesos -->
+  <div class="card">
+    <h3>📋 Registro de accesos al sistema</h3>
+    <div style="font-size:11px;color:var(--texto-sec);margin-bottom:10px;">Últimos intentos de inicio de sesión registrados.</div>
+    <div id="logs-accesos-container"></div>
+  </div>
+</div>

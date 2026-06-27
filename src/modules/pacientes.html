@@ -1,0 +1,23 @@
+<!-- ══ ADMIN: GESTIÓN DE PACIENTES ══ -->
+<div id="mod-pacientes" class="modulo">
+  <div class="sec-header"><div><h2>👥 Gestión de pacientes</h2><p>Registro, atención al cliente y programación de citas</p></div>
+    <button class="btn-rol" style="font-size:12px;padding:8px 16px;" onclick="mostrarToast('➕ Formulario de nuevo paciente abierto')">+ Nuevo paciente</button>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card c-rol"><div class="lbl">Total pacientes</div><div class="num">1,284</div><div class="sub" style="color:var(--verde);">↑ 47 este mes</div></div>
+    <div class="stat-card c-verde"><div class="lbl">Atendidos hoy</div><div class="num">38</div><div class="sub"><span class="chip chip-verde">En curso</span></div></div>
+    <div class="stat-card c-amarillo"><div class="lbl">En sala de espera</div><div class="num">12</div><div class="sub"><span class="chip chip-amarillo">Tiempo prom: 14 min</span></div></div>
+    <div class="stat-card c-rojo"><div class="lbl">Sin cita programada</div><div class="num">73</div><div class="sub"><span class="chip chip-rojo">Requieren seguimiento</span></div></div>
+  </div>
+  <div class="tabla-card">
+    <div class="tabla-header"><h3>Registro de pacientes</h3>
+      <div style="display:flex;gap:8px;">
+        <input class="buscador" placeholder="🔍 Buscar paciente...">
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Nombre completo</th><th>DNI</th><th>Última consulta</th><th>Próxima cita</th><th>Médico tratante</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="pacientes-tbody"></tbody>
+    </table>
+  </div>
+</div>

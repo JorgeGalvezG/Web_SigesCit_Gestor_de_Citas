@@ -1,0 +1,32 @@
+<!-- ══ GESTIONAR RECORDATORIOS ══ -->
+<div id="mod-recordatorios" class="modulo">
+  <div class="sec-header"><div><h2>⏰ Gestión de recordatorios</h2><p>Configuración e historial de recordatorios automáticos enviados a pacientes</p></div>
+    <select style="padding:6px 10px;border-radius:8px;border:1px solid var(--gris-borde);font-size:12px;background:var(--gris);"><option>Todos los tipos</option><option>SMS</option><option>Correo electrónico</option><option>Ambos</option></select>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card c-verde"><div class="lbl">Enviados hoy</div><div class="num">38</div><div class="sub"><span class="chip chip-verde">Entregados: 36</span></div></div>
+    <div class="stat-card c-rol"><div class="lbl">Pendientes por enviar</div><div class="num">12</div><div class="sub"><span class="chip chip-amarillo">Próximas 24h</span></div></div>
+    <div class="stat-card c-amarillo"><div class="lbl">Fallidos</div><div class="num" style="color:var(--rojo);">2</div><div class="sub"><span class="chip chip-rojo">Requieren revisión</span></div></div>
+    <div class="stat-card"><div class="lbl">Configuración</div><div class="num" style="font-size:17px;">24h</div><div class="sub">Antelación actual</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <h3>⚙️ Configuración de recordatorios</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="form-group" style="margin:0;"><label>Tiempo de antelación</label><select><option>15 minutos antes</option><option>30 minutos antes</option><option>1 hora antes</option><option>2 horas antes</option><option selected>24 horas antes</option><option>48 horas antes</option></select></div>
+      <div class="form-group" style="margin:0;"><label>Canales de envío</label><select><option>SMS y correo</option><option>Solo SMS</option><option>Solo correo</option></select></div>
+      <div class="form-group" style="margin:0;"><label>Recordatorio de reprogramación</label><select><option>Activado</option><option>Desactivado</option></select></div>
+      <div class="form-group" style="margin:0;"><label>Recordatorio de cancelación</label><select><option>Activado</option><option>Desactivado</option></select></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <button class="btn-rol" style="padding:8px 20px;font-size:12px;" onclick="mostrarToast('✅ Configuración guardada');const s=document.querySelectorAll('#mod-recordatorios .card select');if(s.length>=4){mockDB.configReminders.antelacion=s[0].value;mockDB.configReminders.canales=s[1].value;mockDB.configReminders.reprogActivado=s[2].value==='Activado';mockDB.configReminders.cancelActivado=s[3].value==='Activado'}">Guardar configuración</button>
+      <button class="btn-confirm btn-enviar" style="padding:8px 20px;font-size:12px;" onclick="simularEnvioRecordatorios()">📤 Enviar recordatorios ahora</button>
+    </div>
+  </div>
+  <div class="tabla-card">
+    <div class="tabla-header"><h3>Últimos recordatorios enviados</h3><input class="buscador" placeholder="🔍 Buscar..."></div>
+    <table>
+      <thead><tr><th>Fecha/Hora</th><th>Paciente</th><th>Cita</th><th>Canal</th><th>Estado</th><th>Detalle</th></tr></thead>
+      <tbody id="recordatorios-tbody"></tbody>
+    </table>
+  </div>
+</div>

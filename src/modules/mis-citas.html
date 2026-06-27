@@ -1,0 +1,18 @@
+<!-- ══ MIS CITAS ══ -->
+<div id="mod-mis-citas" class="modulo">
+  <div class="tabla-card">
+    <div class="tabla-header">
+      <h3>📋 Citas programadas</h3>
+      <div style="display:flex;gap:8px;">
+        <select id="filtro-estado-citas" style="padding:5px 9px;border-radius:7px;border:1px solid var(--gris-borde);font-size:11px;background:var(--gris);">
+          <option>Todos los estados</option><option>Confirmada</option><option>Pendiente</option><option>Programada</option><option>Cancelada</option><option>Reprogramada</option><option>Rechazada</option>
+        </select>
+        <input class="buscador" placeholder="🔍 Buscar cita...">
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Nº</th><th>Fecha</th><th>Hora</th><th>Médico</th><th>Especialidad</th><th>Motivo</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="citas-tbody"></tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<!-- ══ ADMIN: EFICIENCIA MÉDICA ══ -->
+<div id="mod-eficiencia" class="modulo">
+  <div class="sec-header"><div><h2>📊 Eficiencia operativa del cuerpo médico</h2><p>Puntualidad, cumplimiento de turnos y asistencia según reportes SIGESCIT</p></div>
+    <select style="padding:6px 10px;border-radius:8px;border:1px solid var(--gris-borde);font-size:12px;background:var(--gris);" onchange="mostrarToast('📊 Filtrando período...')"><option>Junio 2025</option><option>Mayo 2025</option><option>Abril 2025</option></select>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card c-verde"><div class="lbl">Puntualidad promedio</div><div class="num">91%</div><div class="sub" style="color:var(--verde);">↑ +3% vs mes anterior</div></div>
+    <div class="stat-card c-rol"><div class="lbl">Turnos cumplidos</div><div class="num">148</div><div class="sub"><span class="chip chip-azul">de 160 programados</span></div></div>
+    <div class="stat-card c-amarillo"><div class="lbl">Tardanzas registradas</div><div class="num">9</div><div class="sub"><span class="chip chip-amarillo">Este mes</span></div></div>
+    <div class="stat-card c-rojo"><div class="lbl">Inasistencias</div><div class="num">3</div><div class="sub"><span class="chip chip-rojo">Justificadas: 2</span></div></div>
+  </div>
+  <div class="tabla-card">
+    <div class="tabla-header"><h3>Reporte de asistencia — cuerpo médico</h3><input class="buscador" placeholder="🔍 Buscar médico..."></div>
+    <table>
+      <thead><tr><th>Médico</th><th>Especialidad</th><th>Turnos programados</th><th>Cumplidos</th><th>Tardanzas</th><th>Inasistencias</th><th>Puntualidad</th><th>Estado</th></tr></thead>
+      <tbody id="eficiencia-tbody"></tbody>
+    </table>
+    <div style="padding:12px 18px;border-top:1px solid var(--gris-borde);display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-sec" style="font-size:11px;padding:6px 12px;" onclick="mostrarToast('📊 Reporte exportado')">📥 Exportar reporte</button>
+      <button class="btn-sec" style="font-size:11px;padding:6px 12px;" onclick="simularAlertarMedicosCancelaciones()">📢 Alertar médicos</button>
+    </div>
+  </div>
+</div>

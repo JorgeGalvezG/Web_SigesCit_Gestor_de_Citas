@@ -1,0 +1,36 @@
+<!-- ══ LOGIN ══ -->
+<div id="mod-login" class="modulo">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icono" id="login-icono">🏥</div>
+      <h2>SIGESCIT</h2>
+      <p>Sistema de Gestión de Citas Médicas</p>
+    </div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" id="login-email" value="usuario@clinica.pe">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" value="••••••••">
+    </div>
+    <div class="form-group">
+      <label>Tipo de usuario</label>
+      <select id="select-rol">
+        <option value="Paciente">Paciente</option>
+        <option value="Médico">Médico</option>
+        <option value="Administrativo">Administrativo</option>
+      </select>
+    </div>
+    <button class="btn-primary" id="btn-login-submit">Ingresar al sistema</button>
+    <div class="login-link">¿No tienes cuenta? <a id="link-ir-registro">Regístrate aquí</a></div>
+    <div class="roles-demo" id="roles-demo">
+      <div style="font-weight:700;font-size:11px;margin-bottom:8px;">🧪 Credenciales de prueba</div>
+      <div style="font-size:11px;line-height:1.7;">
+        <span style="color:var(--rol-color);">🟦 Paciente</span> — m.garcia@gmail.com / 12345678<br>
+        <span style="color:#0d6b4f;">🟩 Médico</span> — c.mendoza@clinica.pe / 12345678<br>
+        <span style="color:#6b2fa8;">🟪 Administrativo</span> — admin@clinica.pe / 12345678
+      </div>
+    </div>
+  </div>
+</div>

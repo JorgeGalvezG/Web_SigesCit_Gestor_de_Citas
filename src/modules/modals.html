@@ -1,0 +1,90 @@
+<!-- MODAL CANCELAR -->
+<div class="modal-overlay" id="modal-cancelar">
+  <div class="modal">
+    <h3>⚠️ Cancelar cita</h3>
+    <p>¿Estás seguro? El médico será notificado automáticamente y quedará en el historial.</p>
+    <div class="form-group"><label>Motivo</label><select><option>Inconveniente personal</option><option>Mejoría del paciente</option><option>Emergencia</option><option>Cambio de médico</option><option>Otro</option></select></div>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="cerrarModal()">Mantener cita</button>
+      <button class="btn-danger" onclick="cerrarModal();mostrarToast('✅ Cita cancelada. Notificación enviada.')">Sí, cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REPROGRAMAR -->
+<div class="modal-overlay" id="modal-reprogramar">
+  <div class="modal">
+    <h3>✏️ Reprogramar cita</h3>
+    <p>Selecciona nueva fecha y hora. Se enviará confirmación automática.</p>
+    <div class="form-group"><label>Nueva fecha</label><input type="date" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>
+    <div class="form-group"><label>Nuevo horario</label><select><option>08:00 AM</option><option>08:30 AM</option><option>09:30 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>02:00 PM</option><option>03:30 PM</option><option>04:00 PM</option></select></div>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-confirm" onclick="cerrarModal();mostrarToast('✅ Cita reprogramada. Notificación enviada.')">Confirmar cambio</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REGISTRO EXITOSO -->
+<div class="modal-overlay" id="modal-registro-exito">
+  <div class="modal modal-bienvenida">
+    <div class="bienvenida-header">
+      <div class="bienvenida-icono">🎉</div>
+      <h3 style="color:var(--verde);">¡Cuenta creada!</h3>
+    </div>
+    <p>Tu cuenta en SIGESCIT ha sido registrada exitosamente. Ahora puedes iniciar sesión con tus credenciales.</p>
+    <div class="bienvenida-footer">
+      <button class="btn-confirm" onclick="cerrarModalRegistro();irA('login')">Ir a iniciar sesión →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2FA / VERIFICACIÓN DE CORREO -->
+<div class="modal-overlay" id="modal-2fa">
+  <div class="modal modal-2fa">
+    <div class="icono">📧</div>
+    <h3>Verificación en dos pasos</h3>
+    <p>Hemos enviado un código de verificación a tu correo electrónico.</p>
+    <div class="codigo-email" id="codigo-email-destino">correo@clinica.pe</div>
+    <div>
+      <input class="codigo-input" id="codigo-input" type="text" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="123456">
+    </div>
+    <div class="codigo-ayuda">Código de prueba: <strong>123456</strong> (ingresa este código)</div>
+    <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;">
+      <button class="btn-sec" onclick="cancelar2FA()">Cancelar</button>
+      <button class="btn-rol" onclick="validar2FA()">Verificar código →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BIENVENIDA / SESIÓN INICIADA -->
+<div class="modal-overlay" id="modal-bienvenida">
+  <div class="modal modal-bienvenida">
+    <div class="bienvenida-header">
+      <div class="bienvenida-icono" id="bienvenida-icono">👋</div>
+      <h3 id="bienvenida-titulo">¡Bienvenido/a!</h3>
+    </div>
+    <p id="bienvenida-msg">Has iniciado sesión correctamente en SIGESCIT.</p>
+    <div class="bienvenida-detalles" id="bienvenida-detalles">
+      <div class="bienvenida-detalle"><span>Rol:</span> <strong id="bienvenida-rol">—</strong></div>
+      <div class="bienvenida-detalle"><span>Usuario:</span> <strong id="bienvenida-usuario">—</strong></div>
+      <div class="bienvenida-detalle"><span>Fecha:</span> <strong id="bienvenida-fecha">—</strong></div>
+    </div>
+    <div class="bienvenida-footer">
+      <button class="btn-rol" onclick="cerrarBienvenida()">Comenzar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMACIÓN GENÉRICO -->
+<div class="modal-overlay" id="modal-confirmar">
+  <div class="modal">
+    <h3 id="confirm-titulo">¿Confirmar acción?</h3>
+    <p id="confirm-msg">¿Estás seguro de realizar esta operación?</p>
+    <div id="confirm-extras"></div>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="cerrarModalConfirm()">Cancelar</button>
+      <button class="btn-rol" id="confirm-btn-si" onclick="cerrarModalConfirm();ejecutarAccionPendiente()">Sí, confirmar</button>
+    </div>
+  </div>
+</div>

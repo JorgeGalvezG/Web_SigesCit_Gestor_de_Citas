@@ -1,0 +1,146 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ══ PALETAS POR ROL ══ */
+:root {
+  /* Paciente → Azul */
+  --sidebar-bg: #1a5fa8;
+  --sidebar-accent: #3578c8;
+  --rol-claro: #e8f0fb;
+  --rol-color: #1a5fa8;
+  --rol-medio: #3578c8;
+
+  --verde: #1a8a5a;
+  --verde-claro: #e6f5ee;
+  --rojo: #c0392b;
+  --rojo-claro: #fdecea;
+  --amarillo: #e67e22;
+  --amarillo-claro: #fef4e8;
+  --gris: #f4f5f7;
+  --gris-borde: #dde1e7;
+  --texto: #1e2330;
+  --texto-sec: #5a6478;
+  --blanco: #ffffff;
+  --sidebar-w: 250px;
+}
+
+body.rol-medico {
+  --sidebar-bg: #0d6b4f;
+  --sidebar-accent: #1a9a72;
+  --rol-claro: #e4f5ef;
+  --rol-color: #0d6b4f;
+  --rol-medio: #1a9a72;
+}
+
+body.rol-administrativo {
+  --sidebar-bg: #6b2fa8;
+  --sidebar-accent: #9254d4;
+  --rol-claro: #f0e8fb;
+  --rol-color: #6b2fa8;
+  --rol-medio: #9254d4;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--gris);
+  color: var(--texto);
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── CONTENIDO ── */
+.contenido {
+  padding: 26px;
+  flex: 1;
+}
+
+.modulo {
+  display: none;
+}
+
+/* ── TRANSICIONES MÓDULOS ── */
+.modulo {
+  position: absolute;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .3s ease, transform .3s ease;
+  pointer-events: none;
+  width: calc(100% - 52px);
+  left: 26px;
+}
+
+.modulo.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  position: relative;
+  width: auto;
+  left: auto;
+}
+
+#mod-login.modulo.visible {
+  position: relative;
+  left: auto;
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 56px);
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+#mod-login.modulo:not(.visible) {
+  display: none;
+}
+
+/* ── BOTÓN ATRÁS ── */
+.btn-atras {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--texto-sec);
+  padding: 4px 10px 4px 4px;
+  border-radius: 8px;
+  transition: all .2s;
+  font-family: inherit;
+}
+
+.btn-atras:hover {
+  background: var(--gris);
+  color: var(--texto);
+}
+
+.btn-atras svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.module-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+/* ── INDICADOR ROL (línea color top) ── */
+#rol-indicator {
+  height: 3px;
+  background: var(--sidebar-bg);
+  transition: background .4s;
+}
+
+@media (max-width: 900px) {
+  #main {
+    margin-left: 0 !important;
+  }
+}
