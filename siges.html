@@ -1,0 +1,2058 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGESCIT - Sistema de Gestión de Citas</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ══ PALETAS POR ROL ══ */
+  :root {
+    /* Paciente → Azul */
+    --sidebar-bg: #1a5fa8;
+    --sidebar-accent: #3578c8;
+    --rol-claro: #e8f0fb;
+    --rol-color: #1a5fa8;
+    --rol-medio: #3578c8;
+
+    --verde: #1a8a5a; --verde-claro: #e6f5ee;
+    --rojo: #c0392b;  --rojo-claro: #fdecea;
+    --amarillo: #e67e22; --amarillo-claro: #fef4e8;
+    --gris: #f4f5f7; --gris-borde: #dde1e7;
+    --texto: #1e2330; --texto-sec: #5a6478;
+    --blanco: #ffffff;
+    --sidebar-w: 250px;
+  }
+  body.rol-medico {
+    --sidebar-bg: #0d6b4f;
+    --sidebar-accent: #1a9a72;
+    --rol-claro: #e4f5ef;
+    --rol-color: #0d6b4f;
+    --rol-medio: #1a9a72;
+  }
+  body.rol-administrativo {
+    --sidebar-bg: #6b2fa8;
+    --sidebar-accent: #9254d4;
+    --rol-claro: #f0e8fb;
+    --rol-color: #6b2fa8;
+    --rol-medio: #9254d4;
+  }
+
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--gris); color: var(--texto); display: flex; min-height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  #sidebar { width: var(--sidebar-w); background: var(--sidebar-bg); color: #fff; display: flex; flex-direction: column; position: fixed; top:0; left:0; bottom:0; z-index:100; transition: transform .3s, background .4s; }
+  .sidebar-logo { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,.15); }
+  .sidebar-logo h1 { font-size: 19px; font-weight: 700; }
+  .sidebar-logo p { font-size: 10px; opacity: .65; margin-top: 3px; }
+  .sidebar-user { padding: 14px 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .sidebar-user .nombre { font-size: 13px; font-weight: 600; }
+  .sidebar-user .rol-tag { font-size: 10px; opacity: .65; }
+  nav { flex: 1; padding: 10px 0; overflow-y: auto; }
+  .nav-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; opacity: .45; padding: 12px 20px 4px; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 20px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; transition: background .15s; }
+  .nav-item:hover { background: rgba(255,255,255,.1); }
+  .nav-item.activo { background: rgba(255,255,255,.15); border-left-color: #fff; font-weight: 600; }
+  .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: .85; }
+  .nav-badge { margin-left: auto; background: var(--rojo); color: #fff; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 20px; }
+  .sidebar-footer { padding: 12px 20px; border-top: 1px solid rgba(255,255,255,.1); font-size: 11px; opacity: .45; text-align: center; }
+
+  /* ── TOPBAR ── */
+  #main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar { background: var(--blanco); border-bottom: 1px solid var(--gris-borde); padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  .topbar-titulo { font-size: 15px; font-weight: 600; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .btn-noti { position: relative; background: none; border: none; cursor: pointer; padding: 6px; font-size: 18px; }
+  .badge { position: absolute; top: 2px; right: 2px; background: var(--rojo); color: #fff; font-size: 9px; font-weight: 700; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .rol-pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: var(--rol-claro); color: var(--rol-color); transition: background .4s, color .4s; }
+
+  /* ── CHIPS ── */
+  .chip { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .chip-verde { background: var(--verde-claro); color: var(--verde); }
+  .chip-azul  { background: var(--rol-claro); color: var(--rol-color); }
+  .chip-rojo  { background: var(--rojo-claro); color: var(--rojo); }
+  .chip-amarillo { background: var(--amarillo-claro); color: var(--amarillo); }
+  .chip-gris { background: #eee; color: #666; }
+
+  /* ── CONTENIDO ── */
+  .contenido { padding: 26px; flex: 1; }
+  .modulo { display: none; }
+  .modulo.visible { display: block; }
+
+  /* ── LOGIN ── */
+  #mod-login { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 56px); }
+  #mod-login.visible { display: flex; }
+  .login-card { background: var(--blanco); border-radius: 14px; border: 1px solid var(--gris-borde); padding: 38px 34px; width: 100%; max-width: 420px; }
+  .login-logo { text-align: center; margin-bottom: 26px; }
+  .login-logo .icono { width: 54px; height: 54px; border-radius: 14px; background: var(--sidebar-bg); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 26px; transition: background .4s; }
+  .login-logo h2 { font-size: 21px; font-weight: 700; color: var(--rol-color); transition: color .4s; }
+  .login-logo p { font-size: 12px; color: var(--texto-sec); margin-top: 3px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 5px; color: var(--texto-sec); text-transform: uppercase; letter-spacing: .4px; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 13px; border-radius: 8px; border: 1px solid var(--gris-borde); font-size: 13px; background: var(--gris); color: var(--texto); transition: border-color .2s; font-family: inherit; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--rol-medio); background: var(--blanco); }
+  .btn-primary { width: 100%; padding: 11px; border-radius: 8px; background: var(--sidebar-bg); color: #fff; border: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .3s; }
+  .btn-primary:hover { background: var(--sidebar-accent); }
+  .login-link { text-align: center; margin-top: 14px; font-size: 13px; color: var(--texto-sec); }
+  .login-link a { color: var(--rol-color); cursor: pointer; text-decoration: underline; }
+  .roles-demo { margin-top: 18px; padding: 12px; background: var(--rol-claro); border-radius: 8px; font-size: 12px; color: var(--rol-color); transition: background .4s, color .4s; }
+
+  /* ── REGISTRO ── */
+  .reg-card { background: var(--blanco); border-radius: 14px; border: 1px solid var(--gris-borde); padding: 30px; max-width: 580px; margin: 0 auto; }
+  .reg-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .reg-card > p { font-size: 12px; color: var(--texto-sec); margin-bottom: 22px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .span2 { grid-column: span 2; }
+  .btn-sec { padding: 9px 18px; border-radius: 8px; background: var(--blanco); border: 1px solid var(--gris-borde); font-size: 13px; cursor: pointer; color: var(--texto-sec); transition: background .15s; font-family: inherit; }
+  .btn-sec:hover { background: var(--gris); }
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+
+  /* ── STATS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 22px; }
+  .stat-card { background: var(--blanco); border-radius: 12px; border: 1px solid var(--gris-borde); padding: 18px; }
+  .stat-card .lbl { font-size: 11px; color: var(--texto-sec); font-weight: 500; }
+  .stat-card .num { font-size: 26px; font-weight: 700; margin: 5px 0 3px; }
+  .stat-card .sub { font-size: 11px; }
+  .c-rol .num { color: var(--rol-color); }
+  .c-verde .num { color: var(--verde); }
+  .c-amarillo .num { color: var(--amarillo); }
+  .c-rojo .num { color: var(--rojo); }
+
+  /* ── TABLA ── */
+  .tabla-card { background: var(--blanco); border-radius: 12px; border: 1px solid var(--gris-borde); overflow: hidden; }
+  .tabla-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--gris-borde); flex-wrap: wrap; gap: 8px; }
+  .tabla-header h3 { font-size: 14px; font-weight: 600; }
+  .buscador { padding: 7px 11px; border-radius: 8px; font-size: 12px; border: 1px solid var(--gris-borde); background: var(--gris); width: 190px; color: var(--texto); }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--texto-sec); padding: 9px 14px; border-bottom: 1px solid var(--gris-borde); text-align: left; background: var(--gris); }
+  tbody tr { border-bottom: 1px solid var(--gris-borde); transition: background .1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--gris); }
+  tbody td { padding: 11px 14px; font-size: 12px; }
+  .btn-icon { background: none; border: none; cursor: pointer; padding: 4px 7px; border-radius: 6px; font-size: 11px; color: var(--texto-sec); transition: background .15s; font-family: inherit; }
+  .btn-icon:hover { background: var(--gris); }
+
+  /* ── AGENDAR ── */
+  .agendar-grid { display: grid; grid-template-columns: 1fr 320px; gap: 18px; }
+  .calendario { background: var(--blanco); border-radius: 12px; border: 1px solid var(--gris-borde); padding: 18px; }
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .cal-header h3 { font-size: 13px; font-weight: 600; }
+  .cal-nav { background: none; border: 1px solid var(--gris-borde); border-radius: 6px; padding: 3px 9px; cursor: pointer; font-size: 13px; }
+  .cal-dias-semana { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 10px; font-weight: 700; color: var(--texto-sec); margin-bottom: 4px; }
+  .cal-dias { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+  .cal-dia { aspect-ratio:1; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 7px; cursor: pointer; transition: background .15s; }
+  .cal-dia:hover { background: var(--rol-claro); color: var(--rol-color); }
+  .cal-dia.hoy { background: var(--sidebar-bg); color: #fff; font-weight: 700; }
+  .cal-dia.seleccionado { background: var(--sidebar-accent); color: #fff; }
+  .cal-dia.otro-mes { opacity: .25; }
+  .cal-dia.tiene-cita { position: relative; }
+  .cal-dia.tiene-cita::after { content:''; position:absolute; bottom:3px; width:4px; height:4px; border-radius:50%; background: var(--verde); }
+  .panel-cita { background: var(--blanco); border-radius: 12px; border: 1px solid var(--gris-borde); padding: 18px; display: flex; flex-direction: column; gap: 13px; }
+  .panel-cita h3 { font-size: 13px; font-weight: 600; }
+  .horarios { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .horario-btn { padding: 7px; border-radius: 7px; text-align: center; border: 1px solid var(--gris-borde); cursor: pointer; font-size: 12px; background: var(--blanco); transition: all .15s; }
+  .horario-btn:hover { border-color: var(--rol-color); color: var(--rol-color); }
+  .horario-btn.activo { background: var(--sidebar-bg); color: #fff; border-color: var(--sidebar-bg); }
+  .horario-btn.ocupado { opacity: .35; cursor: not-allowed; background: var(--gris); }
+  .medico-card { display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 8px; border: 1px solid var(--gris-borde); cursor: pointer; transition: border-color .15s; }
+  .medico-card:hover { border-color: var(--rol-color); }
+  .medico-card.activo { border-color: var(--rol-color); background: var(--rol-claro); }
+  .m-av { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+  .m-nombre { font-size: 12px; font-weight: 600; }
+  .m-esp { font-size: 10px; color: var(--texto-sec); }
+
+  /* ── HISTORIAL ── */
+  .hist-item { background: var(--blanco); border-radius: 10px; border: 1px solid var(--gris-borde); padding: 14px 16px; display: flex; align-items: center; gap: 14px; margin-bottom: 9px; }
+  .hist-fecha { text-align: center; min-width: 48px; background: var(--rol-claro); border-radius: 8px; padding: 7px; transition: background .4s; }
+  .hist-fecha .dia { font-size: 18px; font-weight: 700; color: var(--rol-color); transition: color .4s; }
+  .hist-fecha .mes { font-size: 9px; color: var(--rol-color); font-weight: 700; text-transform: uppercase; transition: color .4s; }
+  .hist-info { flex: 1; }
+  .hist-titulo { font-size: 13px; font-weight: 600; }
+  .hist-sub { font-size: 11px; color: var(--texto-sec); margin-top: 2px; }
+
+  /* ── NOTIFICACIONES ── */
+  .noti-lista { display: flex; flex-direction: column; gap: 9px; }
+  .noti-item { background: var(--blanco); border-radius: 10px; border: 1px solid var(--gris-borde); padding: 12px 14px; display: flex; gap: 11px; align-items: flex-start; }
+  .noti-item.no-leida { border-left: 3px solid var(--rol-color); }
+  .noti-icono { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+  .noti-titulo { font-size: 12px; font-weight: 600; }
+  .noti-desc { font-size: 11px; color: var(--texto-sec); margin-top: 2px; }
+  .noti-tiempo { font-size: 10px; color: var(--texto-sec); margin-top: 3px; }
+
+  /* ── SECCIÓN TÍTULO ── */
+  .sec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 8px; }
+  .sec-header h2 { font-size: 16px; font-weight: 700; }
+  .sec-header p { font-size: 12px; color: var(--texto-sec); margin-top: 2px; }
+
+  /* ── CARD GENÉRICA ── */
+  .card { background: var(--blanco); border-radius: 12px; border: 1px solid var(--gris-borde); padding: 20px; margin-bottom: 16px; }
+  .card h3 { font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+
+  /* ── BARRA PROGRESO ── */
+  .prog-bar { height: 8px; border-radius: 4px; background: var(--gris-borde); overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 4px; background: var(--sidebar-bg); transition: width .5s, background .4s; }
+
+  /* ── TABLA ROLES ── */
+  .perms-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .perm-card { border-radius: 10px; border: 1px solid var(--gris-borde); padding: 14px; }
+  .perm-card h4 { font-size: 12px; font-weight: 700; margin-bottom: 10px; color: var(--rol-color); }
+  .perm-item { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--gris-borde); font-size: 11px; }
+  .perm-item:last-child { border-bottom: none; }
+  .perm-on  { color: var(--verde); font-size: 14px; }
+  .perm-off { color: var(--rojo); font-size: 14px; }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.visible { display: flex; }
+  .modal { background: var(--blanco); border-radius: 14px; padding: 26px; width: 90%; max-width: 450px; }
+  .modal h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .modal p { font-size: 12px; color: var(--texto-sec); margin-bottom: 18px; }
+  .modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+  .btn-danger  { padding: 9px 16px; border-radius: 8px; background: var(--rojo); color: #fff; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-confirm { padding: 9px 16px; border-radius: 8px; background: var(--verde); color: #fff; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-rol     { padding: 9px 16px; border-radius: 8px; background: var(--sidebar-bg); color: #fff; border: none; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .3s; }
+
+  /* ── MODAL 2FA ── */
+  .modal-2fa { text-align: center; padding: 32px 28px !important; }
+  .modal-2fa .icono { font-size: 42px; margin-bottom: 10px; }
+  .modal-2fa h3 { font-size: 18px; font-weight: 700; color: var(--rol-color); transition: color .4s; }
+  .modal-2fa p { font-size: 12px; color: var(--texto-sec); margin-bottom: 20px; }
+  .codigo-input { width: 180px; padding: 12px; border-radius: 10px; border: 2px solid var(--gris-borde); font-size: 28px; font-weight: 700; text-align: center; letter-spacing: 8px; background: var(--blanco); color: var(--texto); transition: border-color .2s; outline: none; font-family: monospace; }
+  .codigo-input:focus { border-color: var(--rol-medio); }
+  .codigo-ayuda { font-size: 11px; color: var(--texto-sec); margin-top: 10px; }
+  .codigo-email { font-size: 12px; font-weight: 600; color: var(--texto); margin: 4px 0 12px; }
+
+  /* ── MODAL BIENVENIDA ── */
+  .modal-bienvenida { text-align: center; padding: 32px 28px !important; }
+  .bienvenida-header { margin-bottom: 12px; }
+  .bienvenida-icono { font-size: 48px; line-height: 1; margin-bottom: 8px; animation: bounceIn 0.5s cubic-bezier(0.68,-0.55,0.27,1.55); }
+  @keyframes bounceIn { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+  .modal-bienvenida h3 { font-size: 20px; font-weight: 700; color: var(--rol-color); transition: color .4s; }
+  .modal-bienvenida p { font-size: 13px; color: var(--texto-sec); margin-bottom: 16px; }
+  .bienvenida-detalles { background: var(--gris); border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; text-align: left; }
+  .bienvenida-detalle { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--gris-borde); font-size: 13px; }
+  .bienvenida-detalle:last-child { border-bottom: none; }
+  .bienvenida-detalle span { color: var(--texto-sec); }
+  .bienvenida-detalle strong { color: var(--texto); }
+  .bienvenida-footer { animation: fadeInUp 0.4s ease 0.3s both; }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── WELCOME BANNER ── */
+  .welcome-banner { background: var(--blanco); border-radius: 14px; border: 1px solid var(--gris-borde); padding: 24px 28px; margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; position: relative; overflow: hidden; }
+  .welcome-banner::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background: var(--sidebar-bg); border-radius: 4px 0 0 4px; transition: background .4s; }
+  .welcome-texto { flex: 1; min-width: 200px; }
+  .welcome-texto h2 { font-size: 18px; font-weight: 700; }
+  .welcome-texto h2 span { color: var(--rol-color); transition: color .4s; }
+  .welcome-texto p { font-size: 13px; color: var(--texto-sec); margin-top: 4px; }
+  .welcome-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--rol-claro); color: var(--rol-color); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex-shrink: 0; transition: background .4s, color .4s; }
+  .welcome-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .welcome-acciones .btn-sec { font-size: 12px; padding: 7px 14px; border-color: var(--rol-claro); color: var(--rol-color); background: var(--rol-claro); transition: all .3s; }
+  .welcome-acciones .btn-sec:hover { background: var(--rol-color); color: #fff; }
+
+  /* ── STATS MEJORADOS ── */
+  .stat-card { position: relative; transition: transform .2s, box-shadow .2s; cursor: default; animation: fadeInUp 0.4s ease both; }
+  .stat-card:nth-child(1) { animation-delay: 0.05s; }
+  .stat-card:nth-child(2) { animation-delay: 0.12s; }
+  .stat-card:nth-child(3) { animation-delay: 0.19s; }
+  .stat-card:nth-child(4) { animation-delay: 0.26s; }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+  .stat-card .stat-icono { font-size: 24px; margin-bottom: 8px; }
+
+  /* ── TRANSICIONES MÓDULOS ── */
+  .modulo { position: absolute; opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; width: calc(100% - 52px); left: 26px; }
+  .modulo.visible { opacity: 1; transform: translateY(0); pointer-events: auto; position: relative; width: auto; left: auto; }
+  #mod-login.modulo.visible { position: relative; left: auto; width: auto; display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 56px); opacity: 1; transform: none; pointer-events: auto; }
+  #mod-login.modulo:not(.visible) { display: none; }
+
+  /* ── BOTÓN ATRÁS ── */
+  .btn-atras { display: none; align-items: center; gap: 5px; background: none; border: none; cursor: pointer; font-size: 13px; color: var(--texto-sec); padding: 4px 10px 4px 4px; border-radius: 8px; transition: all .2s; font-family: inherit; }
+  .btn-atras:hover { background: var(--gris); color: var(--texto); }
+  .btn-atras svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .module-top { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+
+  /* ── TOAST ── */
+  #toast { position: fixed; bottom: 22px; right: 22px; z-index: 999; background: #1e2330; color: #fff; padding: 11px 17px; border-radius: 10px; font-size: 13px; font-weight: 500; transform: translateY(70px); opacity: 0; transition: all .3s; pointer-events: none; }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── INDICADOR ROL (línea color top) ── */
+  #rol-indicator { height: 3px; background: var(--sidebar-bg); transition: background .4s; }
+
+  @media (max-width: 900px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.abierto { transform: translateX(0); }
+    #main { margin-left: 0 !important; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .agendar-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .span2 { grid-column: span 1; }
+    .perms-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LÍNEA INDICADOR ROL -->
+<div id="rol-indicator" style="position:fixed;top:0;left:0;right:0;z-index:999;"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <h1>🏥 SIGESCIT</h1>
+    <p>Sistema de Gestión de Citas</p>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar" id="sb-avatar">PA</div>
+    <div>
+      <div class="nombre" id="sb-nombre">Paciente Demo</div>
+      <div class="rol-tag" id="sb-rol">Paciente</div>
+    </div>
+  </div>
+  <nav id="nav-menu">
+    <!-- Se genera por JS según rol -->
+  </nav>
+  <div class="sidebar-footer">v1.0 — SIGESCIT 2025</div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="rol-indicator-top" style="height:3px;background:var(--sidebar-bg);transition:background .4s;"></div>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button onclick="toggleSidebar()" style="display:none;background:none;border:none;cursor:pointer;font-size:20px;" id="btn-menu">☰</button>
+      <span class="topbar-titulo" id="topbar-titulo">Iniciar sesión</span>
+    </div>
+    <div class="topbar-right">
+      <span style="font-size:11px;color:var(--texto-sec);" id="topbar-fecha"></span>
+      <span class="rol-pill" id="rol-pill">—</span>
+      <button class="btn-noti" onclick="irA('notificaciones')">🔔<span class="badge">3</span></button>
+      <div class="avatar" style="background:var(--sidebar-bg);color:#fff;width:32px;height:32px;font-size:12px;transition:background .4s;" id="top-avatar">—</div>
+    </div>
+  </div>
+
+  <div class="contenido">
+    <div class="module-top">
+      <button class="btn-atras" onclick="volverAtras()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver
+      </button>
+    </div>
+
+    <!-- ══ LOGIN ══ -->
+    <div id="mod-login" class="modulo">
+      <div class="login-card">
+        <div class="login-logo">
+          <div class="icono" id="login-icono">🏥</div>
+          <h2>SIGESCIT</h2>
+          <p>Sistema de Gestión de Citas Médicas</p>
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" value="usuario@clinica.pe">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" value="••••••••">
+        </div>
+        <div class="form-group">
+          <label>Tipo de usuario</label>
+          <select id="select-rol" onchange="previewRol()">
+            <option value="Paciente">Paciente</option>
+            <option value="Médico">Médico</option>
+            <option value="Administrativo">Administrativo</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="iniciarSesion()">Ingresar al sistema</button>
+        <div class="login-link">¿No tienes cuenta? <a onclick="irA('registro')">Regístrate aquí</a></div>
+        <div class="roles-demo" id="roles-demo">
+          <div style="font-weight:700;font-size:11px;margin-bottom:8px;">🧪 Credenciales de prueba</div>
+          <div style="font-size:11px;line-height:1.7;">
+            <span style="color:var(--rol-color);">🟦 Paciente</span> — m.garcia@gmail.com / 12345678<br>
+            <span style="color:#0d6b4f;">🟩 Médico</span> — c.mendoza@clinica.pe / 12345678<br>
+            <span style="color:#6b2fa8;">🟪 Administrativo</span> — admin@clinica.pe / 12345678
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ REGISTRO ══ -->
+    <div id="mod-registro" class="modulo">
+      <div class="reg-card">
+        <h2>Crear nueva cuenta</h2>
+        <p>Completa los datos para registrarte en el sistema SIGESCIT</p>
+        <div class="form-grid">
+          <div class="form-group"><label>Nombres</label><input type="text" placeholder="Ej: María"></div>
+          <div class="form-group"><label>Apellidos</label><input type="text" placeholder="Ej: García López"></div>
+          <div class="form-group"><label>DNI / Documento</label><input type="text" placeholder="12345678"></div>
+          <div class="form-group"><label>Fecha de nacimiento</label><input type="date"></div>
+          <div class="form-group span2"><label>Correo electrónico</label><input type="email" placeholder="correo@ejemplo.com"></div>
+          <div class="form-group"><label>Teléfono</label><input type="tel" placeholder="999 888 777"></div>
+          <div class="form-group"><label>Tipo de usuario</label><select><option>Paciente</option><option>Médico</option><option>Administrativo</option></select></div>
+          <div class="form-group"><label>Contraseña</label><input type="password" placeholder="Mínimo 8 caracteres"></div>
+          <div class="form-group"><label>Confirmar contraseña</label><input type="password" placeholder="Repite la contraseña"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-sec" onclick="irA('login')">← Volver</button>
+          <button class="btn-rol" onclick="registrarCuenta()">Crear cuenta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="mod-dashboard" class="modulo">
+      <div class="welcome-banner">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <div class="welcome-avatar" id="welcome-avatar">PA</div>
+          <div class="welcome-texto">
+            <h2 id="welcome-saludo">¡Buenos días! <span id="welcome-nombre">Paciente Demo</span></h2>
+            <p id="welcome-sub">Has iniciado sesión como <strong id="welcome-rol-txt">Paciente</strong> — Tema de color adaptado automáticamente.</p>
+          </div>
+        </div>
+        <div class="welcome-acciones">
+          <button class="btn-sec" onclick="irA('agendar')">📅 Nueva cita</button>
+          <button class="btn-sec" onclick="irA('mis-citas')">📋 Mis citas</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="stats-dashboard"></div>
+      <div class="tabla-card" style="margin-bottom:16px;">
+        <div class="tabla-header">
+          <h3>📅 Próximas citas</h3>
+          <button class="btn-sec" style="font-size:11px;padding:6px 12px;" onclick="irA('agendar')">+ Nueva cita</button>
+        </div>
+        <table>
+          <thead><tr><th>Fecha</th><th>Hora</th><th>Médico</th><th>Especialidad</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="dashboard-citas-tbody"></tbody>
+        </table>
+      </div>
+      <div style="background:var(--amarillo-claro);border:1px solid #f0c070;border-radius:10px;padding:13px 16px;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:20px;">⏰</span>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--amarillo);">Recordatorio automático enviado</div>
+          <div style="font-size:11px;color:var(--texto-sec);margin-top:2px;">SMS y correo enviados para la cita del 28 de junio con el Dr. Carlos Mendoza.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ AGENDAR ══ -->
+    <div id="mod-agendar" class="modulo">
+      <div class="agendar-grid">
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <h3>1. Selecciona el médico</h3>
+            <div><input class="buscador" id="buscar-medicos" placeholder="🔍 Buscar médico o especialidad..." style="width:100%;margin-bottom:10px;"></div>
+            <div style="display:flex;flex-direction:column;gap:7px;" id="medicos-container"></div>
+          </div>
+          <div class="calendario">
+            <div class="cal-header">
+              <button class="cal-nav" onclick="cambiarMes(-1)">‹</button>
+              <h3 id="cal-titulo">Junio 2025</h3>
+              <button class="cal-nav" onclick="cambiarMes(1)">›</button>
+            </div>
+            <div class="cal-dias-semana"><span>Do</span><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span></div>
+            <div class="cal-dias" id="cal-dias"></div>
+          </div>
+        </div>
+        <div class="panel-cita">
+          <h3>2. Elige el horario</h3>
+          <div style="font-size:11px;color:var(--texto-sec);">Fecha: <span id="fecha-sel" style="font-weight:700;color:var(--rol-color);">28 Junio 2025</span></div>
+          <div>
+            <div style="font-size:11px;font-weight:700;margin-bottom:7px;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.4px;">Turno mañana</div>
+            <div class="horarios">
+              <div class="horario-btn activo" onclick="selHorario(this)">08:00</div>
+              <div class="horario-btn" onclick="selHorario(this)">08:30</div>
+              <div class="horario-btn ocupado">09:00</div>
+              <div class="horario-btn" onclick="selHorario(this)">09:30</div>
+              <div class="horario-btn" onclick="selHorario(this)">10:00</div>
+              <div class="horario-btn ocupado">10:30</div>
+              <div class="horario-btn" onclick="selHorario(this)">11:00</div>
+              <div class="horario-btn" onclick="selHorario(this)">11:30</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;margin-bottom:7px;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.4px;">Turno tarde</div>
+            <div class="horarios">
+              <div class="horario-btn" onclick="selHorario(this)">14:00</div>
+              <div class="horario-btn" onclick="selHorario(this)">14:30</div>
+              <div class="horario-btn ocupado">15:00</div>
+              <div class="horario-btn" onclick="selHorario(this)">15:30</div>
+              <div class="horario-btn" onclick="selHorario(this)">16:00</div>
+              <div class="horario-btn" onclick="selHorario(this)">16:30</div>
+            </div>
+          </div>
+          <div class="form-group" style="margin:0;"><label>Motivo de consulta</label>
+            <select><option>Consulta general</option><option>Control de rutina</option><option>Urgencia leve</option><option>Seguimiento</option><option>Resultados de exámenes</option></select>
+          </div>
+          <button class="btn-primary" onclick="mostrarToast('✅ Cita agendada para el 28 de junio a las 08:00');irA('mis-citas')">Confirmar cita →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MIS CITAS ══ -->
+    <div id="mod-mis-citas" class="modulo">
+      <div class="tabla-card">
+        <div class="tabla-header">
+          <h3>📋 Citas programadas</h3>
+          <div style="display:flex;gap:8px;">
+            <select id="filtro-estado-citas" style="padding:5px 9px;border-radius:7px;border:1px solid var(--gris-borde);font-size:11px;background:var(--gris);">
+              <option>Todos los estados</option><option>Confirmada</option><option>Pendiente</option><option>Programada</option><option>Cancelada</option><option>Reprogramada</option><option>Rechazada</option>
+            </select>
+            <input class="buscador" placeholder="🔍 Buscar cita...">
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Nº</th><th>Fecha</th><th>Hora</th><th>Médico</th><th>Especialidad</th><th>Motivo</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="citas-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ HISTORIAL ══ -->
+    <div id="mod-historial" class="modulo">
+      <div class="sec-header"><div><h2>Historial de atenciones</h2><p>Registro completo de consultas anteriores</p></div>
+        <div style="display:flex;gap:8px;">
+          <select id="filtro-especialidad-historial" style="padding:5px 9px;border-radius:7px;border:1px solid var(--gris-borde);font-size:11px;background:var(--gris);">
+            <option>Todas</option><option>Medicina General</option><option>Cardiología</option><option>Dermatología</option><option>Pediatría</option>
+          </select>
+          <input class="buscador" placeholder="🔍 Buscar...">
+        </div>
+      </div>
+      <div id="historial-container"></div>
+    </div>
+
+    <!-- ══ NOTIFICACIONES ══ -->
+    <div id="mod-notificaciones" class="modulo">
+      <div class="sec-header"><div><h2>Centro de notificaciones</h2><p>Recordatorios y avisos del sistema</p></div><button class="btn-sec" style="font-size:11px;" onclick="marcarTodasLeidas()">Marcar todas como leídas</button></div>
+      <div class="noti-lista" id="notificaciones-container"></div>
+    </div>
+
+    <!-- ══ ADMIN: EFICIENCIA MÉDICA ══ -->
+    <div id="mod-eficiencia" class="modulo">
+      <div class="sec-header"><div><h2>📊 Eficiencia operativa del cuerpo médico</h2><p>Puntualidad, cumplimiento de turnos y asistencia según reportes SIGESCIT</p></div>
+        <select style="padding:6px 10px;border-radius:8px;border:1px solid var(--gris-borde);font-size:12px;background:var(--gris);" onchange="mostrarToast('📊 Filtrando período...')"><option>Junio 2025</option><option>Mayo 2025</option><option>Abril 2025</option></select>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card c-verde"><div class="lbl">Puntualidad promedio</div><div class="num">91%</div><div class="sub" style="color:var(--verde);">↑ +3% vs mes anterior</div></div>
+        <div class="stat-card c-rol"><div class="lbl">Turnos cumplidos</div><div class="num">148</div><div class="sub"><span class="chip chip-azul">de 160 programados</span></div></div>
+        <div class="stat-card c-amarillo"><div class="lbl">Tardanzas registradas</div><div class="num">9</div><div class="sub"><span class="chip chip-amarillo">Este mes</span></div></div>
+        <div class="stat-card c-rojo"><div class="lbl">Inasistencias</div><div class="num">3</div><div class="sub"><span class="chip chip-rojo">Justificadas: 2</span></div></div>
+      </div>
+      <div class="tabla-card">
+        <div class="tabla-header"><h3>Reporte de asistencia — cuerpo médico</h3><input class="buscador" placeholder="🔍 Buscar médico..."></div>
+        <table>
+          <thead><tr><th>Médico</th><th>Especialidad</th><th>Turnos programados</th><th>Cumplidos</th><th>Tardanzas</th><th>Inasistencias</th><th>Puntualidad</th><th>Estado</th></tr></thead>
+          <tbody id="eficiencia-tbody"></tbody>
+        </table>
+        <div style="padding:12px 18px;border-top:1px solid var(--gris-borde);display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sec" style="font-size:11px;padding:6px 12px;" onclick="mostrarToast('📊 Reporte exportado')">📥 Exportar reporte</button>
+          <button class="btn-sec" style="font-size:11px;padding:6px 12px;" onclick="simularAlertarMedicosCancelaciones()">📢 Alertar médicos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ADMIN: GESTIÓN DE PACIENTES ══ -->
+    <div id="mod-pacientes" class="modulo">
+      <div class="sec-header"><div><h2>👥 Gestión de pacientes</h2><p>Registro, atención al cliente y programación de citas</p></div>
+        <button class="btn-rol" style="font-size:12px;padding:8px 16px;" onclick="mostrarToast('➕ Formulario de nuevo paciente abierto')">+ Nuevo paciente</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card c-rol"><div class="lbl">Total pacientes</div><div class="num">1,284</div><div class="sub" style="color:var(--verde);">↑ 47 este mes</div></div>
+        <div class="stat-card c-verde"><div class="lbl">Atendidos hoy</div><div class="num">38</div><div class="sub"><span class="chip chip-verde">En curso</span></div></div>
+        <div class="stat-card c-amarillo"><div class="lbl">En sala de espera</div><div class="num">12</div><div class="sub"><span class="chip chip-amarillo">Tiempo prom: 14 min</span></div></div>
+        <div class="stat-card c-rojo"><div class="lbl">Sin cita programada</div><div class="num">73</div><div class="sub"><span class="chip chip-rojo">Requieren seguimiento</span></div></div>
+      </div>
+      <div class="tabla-card">
+        <div class="tabla-header"><h3>Registro de pacientes</h3>
+          <div style="display:flex;gap:8px;">
+            <input class="buscador" placeholder="🔍 Buscar paciente...">
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre completo</th><th>DNI</th><th>Última consulta</th><th>Próxima cita</th><th>Médico tratante</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="pacientes-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ ADMIN: SEGURIDAD Y ROLES ══ -->
+    <div id="mod-seguridad" class="modulo">
+      <div class="sec-header"><div><h2>🔐 Seguridad y gestión de roles</h2><p>Administración de la matriz de roles, permisos y seguridad de la base de datos</p></div>
+        <button class="btn-rol" style="font-size:12px;padding:8px 16px;" onclick="mostrarToast('🔑 Abriendo formulario de nuevo usuario...')">+ Nuevo usuario</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card c-rol"><div class="lbl">Usuarios activos</div><div class="num">142</div><div class="sub"><span class="chip chip-azul">Sistema activo</span></div></div>
+        <div class="stat-card c-verde"><div class="lbl">Sesiones hoy</div><div class="num">87</div><div class="sub" style="color:var(--verde);">↑ Normal</div></div>
+        <div class="stat-card c-rojo"><div class="lbl">Accesos fallidos</div><div class="num">4</div><div class="sub"><span class="chip chip-rojo">Últimas 24h</span></div></div>
+        <div class="stat-card c-amarillo"><div class="lbl">BD — Último backup</div><div class="num" style="font-size:17px;">Hoy</div><div class="sub" style="color:var(--verde);">✔ 03:00 AM automático</div></div>
+      </div>
+
+      <!-- Matriz de permisos -->
+      <div class="card" style="margin-bottom:16px;">
+        <h3>Matriz de roles y permisos</h3>
+        <div class="perms-grid">
+          <div class="perm-card" style="border-top:3px solid #1a5fa8;">
+            <h4 style="color:#1a5fa8;">👤 Paciente</h4>
+            <div class="perm-item"><span class="perm-on">✔</span> Ver sus citas</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Agendar cita</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Cancelar su cita</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Ver historial propio</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Recibir notificaciones</div>
+            <div class="perm-item"><span class="perm-off">✗</span> Ver otros pacientes</div>
+            <div class="perm-item"><span class="perm-off">✗</span> Acceso a reportes</div>
+            <div class="perm-item"><span class="perm-off">✗</span> Gestión de usuarios</div>
+          </div>
+          <div class="perm-card" style="border-top:3px solid #0d6b4f;">
+            <h4 style="color:#0d6b4f;">🩺 Médico</h4>
+            <div class="perm-item"><span class="perm-on">✔</span> Ver agenda del día</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Ver ficha de paciente</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Registrar diagnóstico</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Ver historial clínico</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Rechazar/confirmar cita</div>
+            <div class="perm-item"><span class="perm-off">✗</span> Editar registros ajenos</div>
+            <div class="perm-item"><span class="perm-off">✗</span> Acceso a seguridad</div>
+            <div class="perm-item"><span class="perm-off">✗</span> Gestión de usuarios</div>
+          </div>
+          <div class="perm-card" style="border-top:3px solid #6b2fa8;">
+            <h4 style="color:#6b2fa8;">🛡️ Administrativo</h4>
+            <div class="perm-item"><span class="perm-on">✔</span> Gestión de citas</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Registro de pacientes</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Ver reportes médicos</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Asignar roles</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Gestión de permisos</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Seguridad BD</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Reportes de asistencia</div>
+            <div class="perm-item"><span class="perm-on">✔</span> Acceso total al sistema</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Usuarios del sistema -->
+      <div class="tabla-card" style="margin-bottom:16px;">
+        <div class="tabla-header"><h3>Usuarios registrados en el sistema</h3><input class="buscador" placeholder="🔍 Buscar usuario..."></div>
+        <table>
+          <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Último acceso</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="usuarios-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Registro de accesos -->
+      <div class="card">
+        <h3>📋 Registro de accesos al sistema</h3>
+        <div style="font-size:11px;color:var(--texto-sec);margin-bottom:10px;">Últimos intentos de inicio de sesión registrados.</div>
+        <div id="logs-accesos-container"></div>
+      </div>
+    </div>
+
+    <!-- ══ MÉDICO: AGENDA DEL MÉDICO ══ -->
+    <div id="mod-agenda-medico" class="modulo">
+      <div class="sec-header"><div><h2>📋 Agenda del día</h2><p>Pacientes asignados para hoy — Confirma o rechaza las citas pendientes</p></div>
+        <span style="font-size:12px;color:var(--texto-sec);" id="agenda-fecha">28 de junio de 2025</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card c-rol"><div class="lbl">Citas hoy</div><div class="num" id="agenda-total">12</div><div class="sub">Total programadas</div></div>
+        <div class="stat-card c-verde"><div class="lbl">Confirmadas</div><div class="num" id="agenda-confirmadas">8</div><div class="sub"><span class="chip chip-verde">Atendidas: 5</span></div></div>
+        <div class="stat-card c-amarillo"><div class="lbl">Pendientes</div><div class="num" id="agenda-pendientes">1</div><div class="sub"><span class="chip chip-amarillo">Por confirmar</span></div></div>
+        <div class="stat-card c-rojo"><div class="lbl">Canceladas</div><div class="num" id="agenda-canceladas">0</div><div class="sub"><span class="chip chip-rojo">Hoy</span></div></div>
+      </div>
+      <div class="tabla-card">
+        <div class="tabla-header"><h3>Pacientes del día</h3><input class="buscador" placeholder="🔍 Buscar paciente..."></div>
+        <table>
+          <thead><tr><th>Hora</th><th>Paciente</th><th>DNI</th><th>Motivo</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="agenda-tbody"></tbody>
+        </table>
+        <div style="padding:12px 18px;border-top:1px solid var(--gris-borde);display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sec" style="font-size:11px;padding:6px 12px;" onclick="simularLiberarEspacios()">⏰ Liberar espacios vencidos</button>
+          <button class="btn-sec" style="font-size:11px;padding:6px 12px;" onclick="mostrarToast('📋 Agenda actualizada')">🔄 Actualizar agenda</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MÉDICO: REGISTRAR DIAGNÓSTICO ══ -->
+    <div id="mod-diagnostico" class="modulo">
+      <div class="card" style="max-width:700px;margin:0 auto;">
+        <h2 style="font-size:17px;font-weight:700;margin-bottom:4px;">🩺 Registrar atención médica</h2>
+        <p style="font-size:12px;color:var(--texto-sec);margin-bottom:18px;">Completa el diagnóstico, tratamiento y receta para la cita seleccionada.</p>
+        <div style="background:var(--gris);border-radius:10px;padding:14px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div><span style="font-size:11px;color:var(--texto-sec);">Paciente:</span> <strong>María García López</strong></div>
+          <div><span style="font-size:11px;color:var(--texto-sec);">Fecha:</span> <strong id="diag-fecha">28 Jun 2025</strong></div>
+          <div><span style="font-size:11px;color:var(--texto-sec);">Cita:</span> <strong>08:00 — Consulta general</strong></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group span2"><label>Diagnóstico</label><textarea rows="3" placeholder="Describe el diagnóstico del paciente..." style="width:100%;padding:9px 13px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;background:var(--gris);font-family:inherit;"></textarea></div>
+          <div class="form-group span2"><label>Tratamiento</label><textarea rows="2" placeholder="Indica el tratamiento recomendado..." style="width:100%;padding:9px 13px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;background:var(--gris);font-family:inherit;"></textarea></div>
+          <div class="form-group"><label>Medicamento</label><input type="text" placeholder="Ej: Amoxicilina 500mg"></div>
+          <div class="form-group"><label>Dosis</label><input type="text" placeholder="Ej: Cada 8 horas"></div>
+          <div class="form-group"><label>Duración</label><input type="text" placeholder="Ej: 7 días"></div>
+          <div class="form-group"><label>Indicaciones adicionales</label><input type="text" placeholder="Ej: Tomar después de comidas"></div>
+          <div class="form-group span2"><label>Notas del médico</label><textarea rows="2" placeholder="Observaciones adicionales..." style="width:100%;padding:9px 13px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;background:var(--gris);font-family:inherit;"></textarea></div>
+        </div>
+        <div class="btn-row" style="margin-top:18px;">
+          <button class="btn-sec" onclick="volverAtras()">← Volver a agenda</button>
+          <button class="btn-confirm" onclick="mostrarToast('✅ Atención registrada correctamente')">Guardar atención</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ GESTIONAR RECORDATORIOS ══ -->
+    <div id="mod-recordatorios" class="modulo">
+      <div class="sec-header"><div><h2>⏰ Gestión de recordatorios</h2><p>Configuración e historial de recordatorios automáticos enviados a pacientes</p></div>
+        <select style="padding:6px 10px;border-radius:8px;border:1px solid var(--gris-borde);font-size:12px;background:var(--gris);"><option>Todos los tipos</option><option>SMS</option><option>Correo electrónico</option><option>Ambos</option></select>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card c-verde"><div class="lbl">Enviados hoy</div><div class="num">38</div><div class="sub"><span class="chip chip-verde">Entregados: 36</span></div></div>
+        <div class="stat-card c-rol"><div class="lbl">Pendientes por enviar</div><div class="num">12</div><div class="sub"><span class="chip chip-amarillo">Próximas 24h</span></div></div>
+        <div class="stat-card c-amarillo"><div class="lbl">Fallidos</div><div class="num" style="color:var(--rojo);">2</div><div class="sub"><span class="chip chip-rojo">Requieren revisión</span></div></div>
+        <div class="stat-card"><div class="lbl">Configuración</div><div class="num" style="font-size:17px;">24h</div><div class="sub">Antelación actual</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <h3>⚙️ Configuración de recordatorios</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="form-group" style="margin:0;"><label>Tiempo de antelación</label><select><option>15 minutos antes</option><option>30 minutos antes</option><option>1 hora antes</option><option>2 horas antes</option><option selected>24 horas antes</option><option>48 horas antes</option></select></div>
+          <div class="form-group" style="margin:0;"><label>Canales de envío</label><select><option>SMS y correo</option><option>Solo SMS</option><option>Solo correo</option></select></div>
+          <div class="form-group" style="margin:0;"><label>Recordatorio de reprogramación</label><select><option>Activado</option><option>Desactivado</option></select></div>
+          <div class="form-group" style="margin:0;"><label>Recordatorio de cancelación</label><select><option>Activado</option><option>Desactivado</option></select></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button class="btn-rol" style="padding:8px 20px;font-size:12px;" onclick="mostrarToast('✅ Configuración guardada');const s=document.querySelectorAll('#mod-recordatorios .card select');if(s.length>=4){mockDB.configReminders.antelacion=s[0].value;mockDB.configReminders.canales=s[1].value;mockDB.configReminders.reprogActivado=s[2].value==='Activado';mockDB.configReminders.cancelActivado=s[3].value==='Activado'}">Guardar configuración</button>
+          <button class="btn-confirm btn-enviar" style="padding:8px 20px;font-size:12px;" onclick="simularEnvioRecordatorios()">📤 Enviar recordatorios ahora</button>
+        </div>
+      </div>
+      <div class="tabla-card">
+        <div class="tabla-header"><h3>Últimos recordatorios enviados</h3><input class="buscador" placeholder="🔍 Buscar..."></div>
+        <table>
+          <thead><tr><th>Fecha/Hora</th><th>Paciente</th><th>Cita</th><th>Canal</th><th>Estado</th><th>Detalle</th></tr></thead>
+          <tbody id="recordatorios-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /contenido -->
+</div><!-- /main -->
+
+<!-- MODAL CANCELAR -->
+<div class="modal-overlay" id="modal-cancelar">
+  <div class="modal">
+    <h3>⚠️ Cancelar cita</h3>
+    <p>¿Estás seguro? El médico será notificado automáticamente y quedará en el historial.</p>
+    <div class="form-group"><label>Motivo</label><select><option>Inconveniente personal</option><option>Mejoría del paciente</option><option>Emergencia</option><option>Cambio de médico</option><option>Otro</option></select></div>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="cerrarModal()">Mantener cita</button>
+      <button class="btn-danger" onclick="cerrarModal();mostrarToast('✅ Cita cancelada. Notificación enviada.')">Sí, cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REPROGRAMAR -->
+<div class="modal-overlay" id="modal-reprogramar">
+  <div class="modal">
+    <h3>✏️ Reprogramar cita</h3>
+    <p>Selecciona nueva fecha y hora. Se enviará confirmación automática.</p>
+    <div class="form-group"><label>Nueva fecha</label><input type="date" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>
+    <div class="form-group"><label>Nuevo horario</label><select><option>08:00 AM</option><option>08:30 AM</option><option>09:30 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>02:00 PM</option><option>03:30 PM</option><option>04:00 PM</option></select></div>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-confirm" onclick="cerrarModal();mostrarToast('✅ Cita reprogramada. Notificación enviada.')">Confirmar cambio</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REGISTRO EXITOSO -->
+<div class="modal-overlay" id="modal-registro-exito">
+  <div class="modal modal-bienvenida">
+    <div class="bienvenida-header">
+      <div class="bienvenida-icono">🎉</div>
+      <h3 style="color:var(--verde);">¡Cuenta creada!</h3>
+    </div>
+    <p>Tu cuenta en SIGESCIT ha sido registrada exitosamente. Ahora puedes iniciar sesión con tus credenciales.</p>
+    <div class="bienvenida-footer">
+      <button class="btn-confirm" onclick="cerrarModalRegistro();irA('login')">Ir a iniciar sesión →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2FA / VERIFICACIÓN DE CORREO -->
+<div class="modal-overlay" id="modal-2fa">
+  <div class="modal modal-2fa">
+    <div class="icono">📧</div>
+    <h3>Verificación en dos pasos</h3>
+    <p>Hemos enviado un código de verificación a tu correo electrónico.</p>
+    <div class="codigo-email" id="codigo-email-destino">correo@clinica.pe</div>
+    <div>
+      <input class="codigo-input" id="codigo-input" type="text" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="123456">
+    </div>
+    <div class="codigo-ayuda">Código de prueba: <strong>123456</strong> (ingresa este código)</div>
+    <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;">
+      <button class="btn-sec" onclick="cancelar2FA()">Cancelar</button>
+      <button class="btn-rol" onclick="validar2FA()">Verificar código →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BIENVENIDA / SESIÓN INICIADA -->
+<div class="modal-overlay" id="modal-bienvenida">
+  <div class="modal modal-bienvenida">
+    <div class="bienvenida-header">
+      <div class="bienvenida-icono" id="bienvenida-icono">👋</div>
+      <h3 id="bienvenida-titulo">¡Bienvenido/a!</h3>
+    </div>
+    <p id="bienvenida-msg">Has iniciado sesión correctamente en SIGESCIT.</p>
+    <div class="bienvenida-detalles" id="bienvenida-detalles">
+      <div class="bienvenida-detalle"><span>Rol:</span> <strong id="bienvenida-rol">—</strong></div>
+      <div class="bienvenida-detalle"><span>Usuario:</span> <strong id="bienvenida-usuario">—</strong></div>
+      <div class="bienvenida-detalle"><span>Fecha:</span> <strong id="bienvenida-fecha">—</strong></div>
+    </div>
+    <div class="bienvenida-footer">
+      <button class="btn-rol" onclick="cerrarBienvenida()">Comenzar →</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- MODAL CONFIRMACIÓN GENÉRICO -->
+<div class="modal-overlay" id="modal-confirmar">
+  <div class="modal">
+    <h3 id="confirm-titulo">¿Confirmar acción?</h3>
+    <p id="confirm-msg">¿Estás seguro de realizar esta operación?</p>
+    <div id="confirm-extras"></div>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="cerrarModalConfirm()">Cancelar</button>
+      <button class="btn-rol" id="confirm-btn-si" onclick="cerrarModalConfirm();ejecutarAccionPendiente()">Sí, confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let rolActual = 'Paciente';
+  let moduloActual = 'login';
+  let mesActual = new Date(2025, 5, 1);
+
+  const CONFIG_ROLES = {
+    'Paciente': {
+      clase: '',
+      nav: [
+        { label: 'Principal', items: [
+          { id:'dashboard',      icon:'⊞', texto:'Dashboard' },
+        ]},
+        { label: 'Mis citas', items: [
+          { id:'agendar',        icon:'📅', texto:'Agendar cita' },
+          { id:'mis-citas',      icon:'📋', texto:'Mis citas' },
+          { id:'historial',      icon:'🕐', texto:'Historial' },
+        ]},
+        { label: 'Sistema', items: [
+          { id:'notificaciones', icon:'🔔', texto:'Notificaciones', badge:'3' },
+        ]},
+      ],
+      stats: [
+        { lbl:'Citas este mes', num:'24', sub:'↑ 3 más que antes', cls:'c-rol', icon:'📅' },
+        { lbl:'Confirmadas',    num:'18', chip:'chip-verde', chipTxt:'75%', cls:'c-verde', icon:'✅' },
+        { lbl:'Pendientes',     num:'4',  chip:'chip-amarillo', chipTxt:'En espera', cls:'c-amarillo', icon:'⏳' },
+        { lbl:'Canceladas',     num:'2',  chip:'chip-rojo',  chipTxt:'Este mes', cls:'c-rojo', icon:'❌' },
+      ]
+    },
+    'Médico': {
+      clase: 'rol-medico',
+      nav: [
+        { label: 'Principal', items: [
+          { id:'dashboard',   icon:'⊞', texto:'Dashboard' },
+        ]},
+        { label: 'Mi agenda', items: [
+          { id:'agenda-medico', icon:'📋', texto:'Agenda del día' },
+          { id:'diagnostico',   icon:'🩺', texto:'Registrar diagnóstico' },
+          { id:'historial',     icon:'🕐', texto:'Historial pacientes' },
+        ]},
+        { label: 'Sistema', items: [
+          { id:'notificaciones', icon:'🔔', texto:'Notificaciones', badge:'2' },
+        ]},
+      ],
+      stats: [
+        { lbl:'Citas hoy',       num:'12', sub:'3 pendientes de inicio', cls:'c-rol', icon:'🩺' },
+        { lbl:'Pacientes atend.',num:'8',  chip:'chip-verde', chipTxt:'Esta mañana', cls:'c-verde', icon:'👤' },
+        { lbl:'En espera',       num:'4',  chip:'chip-amarillo', chipTxt:'Sala A', cls:'c-amarillo', icon:'⏰' },
+        { lbl:'Canceladas hoy',  num:'0',  chip:'chip-gris', chipTxt:'Ninguna', cls:'c-rojo', icon:'✅' },
+      ]
+    },
+    'Administrativo': {
+      clase: 'rol-administrativo',
+      nav: [
+        { label: 'Principal', items: [
+          { id:'dashboard',   icon:'⊞', texto:'Dashboard general' },
+        ]},
+        { label: 'Gestión', items: [
+          { id:'pacientes',   icon:'👥', texto:'Gestión de pacientes' },
+          { id:'mis-citas',   icon:'📋', texto:'Programación de citas' },
+          { id:'historial',   icon:'🕐', texto:'Historial de atenciones' },
+        ]},
+        { label: 'Supervisión', items: [
+          { id:'eficiencia',    icon:'📊', texto:'Eficiencia médica' },
+          { id:'seguridad',     icon:'🔐', texto:'Roles y seguridad' },
+          { id:'recordatorios', icon:'⏰', texto:'Recordatorios' },
+          { id:'notificaciones', icon:'🔔', texto:'Notificaciones', badge:'5' },
+        ]},
+      ],
+      stats: [
+        { lbl:'Citas totales hoy', num:'56', sub:'↑ +8 vs ayer', cls:'c-rol', icon:'📊' },
+        { lbl:'Pacientes activos', num:'1284', chip:'chip-verde', chipTxt:'Registrados', cls:'c-verde', icon:'👥' },
+        { lbl:'Médicos en turno',  num:'4', chip:'chip-azul', chipTxt:'De 5 asignados', cls:'c-amarillo', icon:'🩺' },
+        { lbl:'Incidencias hoy',   num:'1', chip:'chip-rojo', chipTxt:'Tardanza', cls:'c-rojo', icon:'⚠️' },
+      ]
+    }
+  };
+
+  const TITULOS = {
+    login:'Iniciar sesión', registro:'Registro', dashboard:'Dashboard',
+    agendar:'Agendar cita', 'mis-citas':'Citas', historial:'Historial',
+    notificaciones:'Notificaciones', eficiencia:'Eficiencia médica',
+    pacientes:'Gestión de pacientes', seguridad:'Roles y seguridad',
+    'agenda-medico':'Agenda del médico', diagnostico:'Registrar diagnóstico',
+    recordatorios:'Gestión de recordatorios'
+  };
+
+  // Fecha topbar
+  document.getElementById('topbar-fecha').textContent =
+    new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  function previewRol() {
+    const r = document.getElementById('select-rol').value;
+    const mapa = { 'Paciente':'', 'Médico':'rol-medico', 'Administrativo':'rol-administrativo' };
+    document.body.className = mapa[r];
+  }
+
+  function aplicarRol(rol, nombreCompleto) {
+    rolActual = rol;
+    const cfg = CONFIG_ROLES[rol];
+    const mapa = { 'Paciente':'', 'Médico':'rol-medico', 'Administrativo':'rol-administrativo' };
+    document.body.className = mapa[rol];
+
+    const inis = { 'Paciente':'PA', 'Médico':'DR', 'Administrativo':'AD' };
+    const nombres = { 'Paciente': (nombreCompleto || 'Paciente Demo'), 'Médico': (nombreCompleto || 'Dr. Demo García'), 'Administrativo': (nombreCompleto || 'Admin Demo') };
+
+    // Sidebar
+    document.getElementById('sb-avatar').textContent = inis[rol];
+    document.getElementById('sb-nombre').textContent = nombres[rol];
+    document.getElementById('sb-rol').textContent = rol;
+    document.getElementById('top-avatar').textContent = inis[rol];
+    document.getElementById('rol-pill').textContent = rol;
+
+    // Welcome banner
+    const h = new Date().getHours();
+    let saludo = 'Buenos días';
+    if (h >= 12 && h < 18) saludo = 'Buenas tardes';
+    else if (h >= 18) saludo = 'Buenas noches';
+    const wEl = document.getElementById('welcome-saludo');
+    if (wEl) wEl.innerHTML = `¡${saludo}! <span id="welcome-nombre">${nombres[rol]}</span>`;
+    const wSub = document.getElementById('welcome-sub');
+    if (wSub) wSub.innerHTML = `Has iniciado sesión como <strong id="welcome-rol-txt">${rol}</strong> — Tema de color adaptado automáticamente.`;
+    const wAv = document.getElementById('welcome-avatar');
+    if (wAv) wAv.textContent = inis[rol];
+
+    // Generar nav
+    const nav = document.getElementById('nav-menu');
+    let html = '';
+    cfg.nav.forEach(sec => {
+      html += `<div class="nav-label">${sec.label}</div>`;
+      sec.items.forEach(item => {
+        const badge = item.badge ? `<span class="nav-badge">${item.badge}</span>` : '';
+        html += `<div class="nav-item" onclick="irA('${item.id}')">${item.icon} ${item.texto}${badge}</div>`;
+      });
+    });
+    html += `<div class="nav-item" onclick="irA('login')" style="margin-top:8px;">🚪 Cerrar sesión</div>`;
+    nav.innerHTML = html;
+
+    renderStats(cfg.stats);
+  }
+
+  function renderStats(stats) {
+    const el = document.getElementById('stats-dashboard');
+    if (!el) return;
+    el.innerHTML = stats.map(s => {
+      const sub = s.chip
+        ? `<span class="chip ${s.chip}">${s.chipTxt}</span>`
+        : `<span style="color:var(--verde);font-size:11px;">${s.sub}</span>`;
+      const icon = s.icon ? `<div class="stat-icono">${s.icon}</div>` : '';
+      return `<div class="stat-card ${s.cls}">${icon}<div class="lbl">${s.lbl}</div><div class="num">${s.num}</div><div class="sub">${sub}</div></div>`;
+    }).join('');
+  }
+
+  let navHistory = [];
+
+  function irA(mod) {
+    // Access control
+    if (mod !== 'login' && mod !== 'registro' && rolActual && ACCESO_MODULOS[mod] && !ACCESO_MODULOS[mod].includes(rolActual)) {
+      mostrarToast('🔒 No tienes permiso para acceder a este módulo');
+      return;
+    }
+    if (moduloActual !== mod && moduloActual !== 'login' && moduloActual !== 'registro') {
+      navHistory.push(moduloActual);
+    }
+    document.querySelectorAll('.modulo').forEach(m => m.classList.remove('visible'));
+    const el = document.getElementById('mod-' + mod);
+    if (el) el.classList.add('visible');
+    document.querySelectorAll('.nav-item').forEach(n => {
+      n.classList.toggle('activo', n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+mod+"'"));
+    });
+    document.getElementById('topbar-titulo').textContent = TITULOS[mod] || mod;
+    moduloActual = mod;
+    const sb = document.getElementById('sidebar');
+    const mn = document.getElementById('main');
+    const notiBtn = document.querySelector('.btn-noti');
+    if (mod === 'login' || mod === 'registro') {
+      sb.style.display = 'none';
+      mn.style.marginLeft = '0';
+      if (notiBtn) notiBtn.style.display = 'none';
+    } else {
+      sb.style.display = 'flex';
+      mn.style.marginLeft = window.innerWidth > 900 ? '250px' : '0';
+      if (notiBtn) notiBtn.style.display = '';
+      setTimeout(() => {
+        if (typeof renderizarModulo === 'function') renderizarModulo(mod);
+      }, 50);
+    }
+    actualizarBotonAtras();
+    renderCalendario();
+  }
+
+  function volverAtras() {
+    if (navHistory.length > 0) {
+      irADirecto(navHistory.pop());
+    }
+  }
+
+  function irADirecto(mod) {
+    document.querySelectorAll('.modulo').forEach(m => m.classList.remove('visible'));
+    const el = document.getElementById('mod-' + mod);
+    if (el) el.classList.add('visible');
+    document.querySelectorAll('.nav-item').forEach(n => {
+      n.classList.toggle('activo', n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+mod+"'"));
+    });
+    document.getElementById('topbar-titulo').textContent = TITULOS[mod] || mod;
+    moduloActual = mod;
+    const sb = document.getElementById('sidebar');
+    const mn = document.getElementById('main');
+    const notiBtn = document.querySelector('.btn-noti');
+    if (mod === 'login' || mod === 'registro') {
+      sb.style.display = 'none';
+      mn.style.marginLeft = '0';
+      if (notiBtn) notiBtn.style.display = 'none';
+    } else {
+      sb.style.display = 'flex';
+      mn.style.marginLeft = window.innerWidth > 900 ? '250px' : '0';
+      if (notiBtn) notiBtn.style.display = '';
+      setTimeout(() => { if (typeof renderizarModulo === 'function') renderizarModulo(mod); }, 50);
+    }
+    actualizarBotonAtras();
+    renderCalendario();
+  }
+
+  function actualizarBotonAtras() {
+    document.querySelectorAll('.btn-atras').forEach(b => {
+      b.style.display = navHistory.length > 0 && moduloActual !== 'login' && moduloActual !== 'registro' ? 'flex' : 'none';
+    });
+  }
+
+  let pendingLogin = null; // stores user data for 2FA
+
+  function iniciarSesion() {
+    const rol = document.getElementById('select-rol').value;
+    const email = document.querySelector('#mod-login input[type="email"]').value || '';
+    const password = document.querySelector('#mod-login input[type="password"]').value || '';
+
+    if (!email || !password) {
+      mostrarToast('⚠️ Ingresa correo y contraseña');
+      return;
+    }
+
+    const usuario = mockDB.users.find(u => u.email === email && u.rol === rol);
+    if (!usuario) {
+      mockDB.accessLogs.push({ usuario: email, fecha: new Date().toISOString(), exito: false, motivo: 'Credenciales inválidas' });
+      mostrarToast('❌ Credenciales incorrectas o usuario no registrado');
+      return;
+    }
+    if (usuario.password !== password) {
+      mockDB.accessLogs.push({ usuario: email, fecha: new Date().toISOString(), exito: false, motivo: 'Contraseña incorrecta' });
+      mostrarToast('❌ Contraseña incorrecta');
+      return;
+    }
+    if (usuario.estado === 'Inactivo') {
+      mockDB.accessLogs.push({ usuario: email, fecha: new Date().toISOString(), exito: false, motivo: 'Cuenta inactiva' });
+      mostrarToast('❌ Tu cuenta está inactiva. Contacta al administrador.');
+      return;
+    }
+
+    mockDB.accessLogs.push({ usuario: email, fecha: new Date().toISOString(), exito: true });
+    renderizarLogsAccesos();
+
+    // Store user for 2FA
+    pendingLogin = { rol, nombre: usuario.nombre, email: usuario.email };
+    document.getElementById('codigo-email-destino').textContent = '✉️ ' + email;
+    document.getElementById('codigo-input').value = '';
+    document.getElementById('modal-2fa').classList.add('visible');
+    setTimeout(() => { const inp = document.getElementById('codigo-input'); inp.focus(); inp.select(); }, 100);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && document.getElementById('modal-2fa').classList.contains('visible')) {
+      validar2FA();
+    }
+  });
+
+  function validar2FA() {
+    const codigo = document.getElementById('codigo-input').value.trim();
+    if (codigo !== '123456') {
+      mostrarToast('❌ Código de verificación incorrecto');
+      document.getElementById('codigo-input').value = '';
+      document.getElementById('codigo-input').focus();
+      return;
+    }
+    document.getElementById('modal-2fa').classList.remove('visible');
+    if (!pendingLogin) return;
+    const { rol, nombre, email } = pendingLogin;
+    pendingLogin = null;
+
+    aplicarRol(rol, nombre);
+    document.getElementById('mod-login').classList.remove('visible');
+
+    document.getElementById('bienvenida-rol').textContent = rol;
+    document.getElementById('bienvenida-usuario').textContent = nombre;
+    document.getElementById('bienvenida-fecha').textContent = new Date().toLocaleDateString('es-PE', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+    const iconos = { 'Paciente':'👋', 'Médico':'🩺', 'Administrativo':'🛡️' };
+    document.getElementById('bienvenida-icono').textContent = iconos[rol] || '👋';
+    document.getElementById('bienvenida-titulo').textContent = `¡Bienvenido/a, ${nombre}!`;
+
+    document.getElementById('modal-bienvenida').classList.add('visible');
+  }
+
+  function cancelar2FA() {
+    document.getElementById('modal-2fa').classList.remove('visible');
+    pendingLogin = null;
+    mostrarToast('🔒 Verificación cancelada');
+  }
+
+  function cerrarBienvenida() {
+    document.getElementById('modal-bienvenida').classList.remove('visible');
+    navHistory = [];
+    irADirecto('dashboard');
+  }
+
+  function registrarCuenta() {
+    const inputs = document.querySelectorAll('#mod-registro input, #mod-registro select');
+    const data = {
+      nombre: inputs[0].value.trim(),
+      apellido: inputs[1].value.trim(),
+      dni: inputs[2].value.trim(),
+      fechaNac: inputs[3].value,
+      email: inputs[4].value.trim(),
+      telefono: inputs[5].value.trim(),
+      rol: inputs[6].value,
+      password: inputs[7].value,
+      password2: inputs[8].value
+    };
+
+    if (!data.nombre || !data.apellido || !data.dni || !data.email || !data.password) {
+      mostrarToast('⚠️ Completa todos los campos obligatorios');
+      return;
+    }
+    if (data.password.length < 8) {
+      mostrarToast('⚠️ La contraseña debe tener al menos 8 caracteres');
+      return;
+    }
+    if (data.password !== data.password2) {
+      mostrarToast('⚠️ Las contraseñas no coinciden');
+      return;
+    }
+    if (mockDB.users.some(u => u.email === data.email)) {
+      mostrarToast('⚠️ El correo ya está registrado');
+      return;
+    }
+
+    const nuevo = {
+      id: 'U-' + String(mockDB.nextId.user++).padStart(3, '0'),
+      nombre: data.nombre + ' ' + data.apellido,
+      email: data.email,
+      dni: data.dni,
+      telefono: data.telefono,
+      rol: data.rol,
+      password: data.password,
+      ultimoAcceso: '—',
+      estado: 'Activo'
+    };
+    mockDB.users.push(nuevo);
+    renderizarUsuarios();
+
+    document.getElementById('mod-registro').classList.remove('visible');
+    // Go to 2FA verification after registration too
+    pendingLogin = { rol: data.rol, nombre: data.nombre + ' ' + data.apellido, email: data.email };
+    document.getElementById('codigo-email-destino').textContent = '✉️ ' + data.email;
+    document.getElementById('codigo-input').value = '';
+    document.getElementById('modal-2fa').classList.add('visible');
+    setTimeout(() => document.getElementById('codigo-input').focus(), 100);
+  }
+
+  function abrirModal(t) { document.getElementById('modal-'+t).classList.add('visible'); }
+  function cerrarModal() { document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('visible')); }
+  document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o && o.id!=='modal-bienvenida' && o.id!=='modal-registro-exito' && o.id!=='modal-2fa')cerrarModal();}));
+
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 3200);
+  }
+
+  function selHorario(el) {
+    if (el.classList.contains('ocupado')) return;
+    document.querySelectorAll('.horario-btn').forEach(b=>b.classList.remove('activo'));
+    el.classList.add('activo');
+  }
+  function selMedico(el) {
+    document.querySelectorAll('.medico-card').forEach(c=>c.classList.remove('activo'));
+    el.classList.add('activo');
+  }
+
+  const citasDias = [3,7,12,15,20,28];
+  function renderCalendario() {
+    const cont = document.getElementById('cal-dias');
+    if (!cont) return;
+    const titulo = mesActual.toLocaleDateString('es-PE',{month:'long',year:'numeric'});
+    const tEl = document.getElementById('cal-titulo');
+    if (tEl) tEl.textContent = titulo.charAt(0).toUpperCase()+titulo.slice(1);
+    cont.innerHTML = '';
+    const primer = new Date(mesActual.getFullYear(),mesActual.getMonth(),1).getDay();
+    const dias = new Date(mesActual.getFullYear(),mesActual.getMonth()+1,0).getDate();
+    const h = new Date();
+    for(let i=0;i<primer;i++){const d=document.createElement('div');d.className='cal-dia otro-mes';cont.appendChild(d);}
+    for(let d=1;d<=dias;d++){
+      const div=document.createElement('div');div.className='cal-dia';div.textContent=d;
+      if(d===h.getDate()&&mesActual.getMonth()===h.getMonth()&&mesActual.getFullYear()===h.getFullYear())div.classList.add('hoy');
+      if(citasDias.includes(d))div.classList.add('tiene-cita');
+      if(d===28&&mesActual.getMonth()===5)div.classList.add('seleccionado');
+      div.onclick=()=>{
+        document.querySelectorAll('.cal-dia').forEach(x=>x.classList.remove('seleccionado'));
+        div.classList.add('seleccionado');
+        const M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+        const f=document.getElementById('fecha-sel');
+        if(f) f.textContent=d+' '+M[mesActual.getMonth()]+' '+mesActual.getFullYear();
+      };
+      cont.appendChild(div);
+    }
+  }
+  function cambiarMes(dir){mesActual=new Date(mesActual.getFullYear(),mesActual.getMonth()+dir,1);renderCalendario();}
+
+  function toggleSidebar(){document.getElementById('sidebar').classList.toggle('abierto');}
+  function checkResponsive(){
+    const btn=document.getElementById('btn-menu');
+    if(window.innerWidth<=900){btn.style.display='block';if(moduloActual!=='login'&&moduloActual!=='registro')document.getElementById('main').style.marginLeft='0';}
+    else{btn.style.display='none';document.getElementById('sidebar').classList.remove('abierto');if(moduloActual!=='login'&&moduloActual!=='registro')document.getElementById('main').style.marginLeft='250px';}
+  }
+  window.addEventListener('resize',checkResponsive);
+  checkResponsive();
+  irA('login');
+
+// ====================================================================
+// ══ MOCK DATA STORE ══
+// ====================================================================
+const mockDB = {
+  users: [
+    { id:'U-001', nombre:'Carlos Mendoza', email:'c.mendoza@clinica.pe', dni:'40123456', telefono:'999111222', rol:'Médico', password:'12345678', ultimoAcceso:'Hoy 08:30', estado:'Activo' },
+    { id:'U-002', nombre:'Ana Torres', email:'a.torres@clinica.pe', dni:'41234567', telefono:'999333444', rol:'Médico', password:'12345678', ultimoAcceso:'Hoy 07:45', estado:'Activo' },
+    { id:'U-003', nombre:'María García López', email:'m.garcia@gmail.com', dni:'45231890', telefono:'999555666', rol:'Paciente', password:'12345678', ultimoAcceso:'Ayer 16:20', estado:'Activo' },
+    { id:'U-004', nombre:'Admin Demo', email:'admin@clinica.pe', dni:'12345678', telefono:'999777888', rol:'Administrativo', password:'12345678', ultimoAcceso:'Ahora', estado:'Activo' },
+    { id:'U-005', nombre:'Luis Torres Vega', email:'l.torres@gmail.com', dni:'29883400', telefono:'999999000', rol:'Paciente', password:'12345678', ultimoAcceso:'Hace 5 días', estado:'Inactivo' },
+    { id:'U-006', nombre:'Juan Pérez Ramos', email:'j.perez@gmail.com', dni:'38120045', telefono:'999000111', rol:'Paciente', password:'12345678', ultimoAcceso:'Hace 2 días', estado:'Activo' },
+    { id:'U-007', nombre:'Ana Huanca Flores', email:'a.huanca@gmail.com', dni:'52007813', telefono:'999111333', rol:'Paciente', password:'12345678', ultimoAcceso:'Hace 1 semana', estado:'Activo' },
+    { id:'U-008', nombre:'Carmen Solis Díaz', email:'c.solis@gmail.com', dni:'61450022', telefono:'999222444', rol:'Paciente', password:'12345678', ultimoAcceso:'Hoy 10:15', estado:'Activo' },
+    { id:'U-009', nombre:'Luis Paredes', email:'l.paredes@clinica.pe', dni:'43456789', telefono:'999555777', rol:'Médico', password:'12345678', ultimoAcceso:'Ayer 14:00', estado:'Activo' },
+    { id:'U-010', nombre:'María Ríos', email:'m.rios@clinica.pe', dni:'44567890', telefono:'999666888', rol:'Médico', password:'12345678', ultimoAcceso:'Hoy 06:50', estado:'Activo' }
+  ],
+  patients: [
+    { id:'P-001', nombre:'María García López', dni:'45231890', telefono:'999555666', email:'m.garcia@gmail.com', ultimaConsulta:'12 May 2025', proximaCita:'28 Jun 2025', medicoTratante:'Dr. Mendoza', estado:'Activo',  fechaReg:'10 Ene 2024' },
+    { id:'P-002', nombre:'Juan Pérez Ramos', dni:'38120045', telefono:'999000111', email:'j.perez@gmail.com', ultimaConsulta:'03 Abr 2025', proximaCita:'02 Jul 2025', medicoTratante:'Dra. Torres', estado:'Activo',  fechaReg:'15 Mar 2024' },
+    { id:'P-003', nombre:'Ana Huanca Flores', dni:'52007813', telefono:'999111333', email:'a.huanca@gmail.com', ultimaConsulta:'18 Feb 2025', proximaCita:'—', medicoTratante:'Dr. Paredes', estado:'Sin cita', fechaReg:'22 Jun 2024' },
+    { id:'P-004', nombre:'Luis Torres Vega', dni:'29883400', telefono:'999999000', email:'l.torres@gmail.com', ultimaConsulta:'10 Ene 2025', proximaCita:'—', medicoTratante:'Dra. Ríos', estado:'Inactivo', fechaReg:'05 Feb 2024' },
+    { id:'P-005', nombre:'Carmen Solis Díaz', dni:'61450022', telefono:'999222444', email:'c.solis@gmail.com', ultimaConsulta:'20 May 2025', proximaCita:'10 Jul 2025', medicoTratante:'Dr. Mendoza', estado:'Activo',  fechaReg:'03 Sep 2024' }
+  ],
+  appointments: [
+    { id:'C-001', fecha:'28 Jun 2025', hora:'08:00', paciente:'María García López', dni:'45231890', medico:'Dr. Carlos Mendoza', especialidad:'Med. General', motivo:'Consulta general', estado:'Confirmada', registro:'Pendiente' },
+    { id:'C-002', fecha:'02 Jul 2025', hora:'11:30', paciente:'Juan Pérez Ramos', dni:'38120045', medico:'Dra. Ana Torres', especialidad:'Cardiología', motivo:'Control de rutina', estado:'Pendiente', registro:'—' },
+    { id:'C-003', fecha:'10 Jul 2025', hora:'15:00', paciente:'Carmen Solis Díaz', dni:'61450022', medico:'Dr. Luis Paredes', especialidad:'Dermatología', motivo:'Seguimiento', estado:'Programada', registro:'—' },
+    { id:'C-004', fecha:'05 Jun 2025', hora:'09:00', paciente:'Luis Torres Vega', dni:'29883400', medico:'Dra. María Ríos', especialidad:'Pediatría', motivo:'Vacunación', estado:'Cancelada', registro:'Inconveniente personal' },
+    { id:'C-005', fecha:'28 Jun 2025', hora:'09:00', paciente:'Juan Pérez Ramos', dni:'38120045', medico:'Dr. Carlos Mendoza', especialidad:'Med. General', motivo:'Control', estado:'Confirmada', registro:'Pendiente' },
+    { id:'C-006', fecha:'28 Jun 2025', hora:'10:00', paciente:'Ana Huanca Flores', dni:'52007813', medico:'Dr. Carlos Mendoza', especialidad:'Med. General', motivo:'Seguimiento', estado:'Confirmada', registro:'Pendiente' },
+    { id:'C-007', fecha:'28 Jun 2025', hora:'11:00', paciente:'Luis Torres Vega', dni:'29883400', medico:'Dra. María Ríos', especialidad:'Pediatría', motivo:'Vacunación', estado:'Confirmada', registro:'Pendiente' }
+  ],
+  diagnoses: [
+    { id:'D-001', idCita:'—', paciente:'María García López', medico:'Dr. Carlos Mendoza', fecha:'12 May 2025', diagnostico:'Infección respiratoria leve', tratamiento:'Reposo y antibiótico', medicamento:'Amoxicilina 500mg', dosis:'Cada 8 horas', duracion:'7 días', indicaciones:'Tomar después de comidas', notas:'Paciente responde bien al tratamiento' },
+    { id:'D-002', idCita:'—', paciente:'Juan Pérez Ramos', medico:'Dra. Ana Torres', fecha:'03 Abr 2025', diagnostico:'Control presión arterial normal', tratamiento:'Continuar medicación actual', medicamento:'Enalapril 10mg', dosis:'Cada 12 horas', duracion:'30 días', indicaciones:'Controlar presión semanalmente', notas:'EKG normal' },
+    { id:'D-003', idCita:'—', paciente:'Ana Huanca Flores', medico:'Dr. Luis Paredes', fecha:'18 Feb 2025', diagnostico:'Dermatitis seborreica leve', tratamiento:'Crema tópica y shampoo medicado', medicamento:'Clotrimazol crema 1%', dosis:'Aplicar 2 veces al día', duracion:'14 días', indicaciones:'Evitar exposición solar prolongada', notas:'Requiere control en 1 mes' }
+  ],
+  medicalHistory: [
+    { id:'H-001', paciente:'María García López', fecha:'12 May 2025', medico:'Dr. Carlos Mendoza', especialidad:'Medicina General', diagnostico:'Infección respiratoria leve', tratamiento:'Amoxicilina 500mg', resultado:'Atendida' },
+    { id:'H-002', paciente:'Juan Pérez Ramos', fecha:'03 Abr 2025', medico:'Dra. Ana Torres', especialidad:'Cardiología', diagnostico:'Control presión arterial · EKG normal', tratamiento:'Enalapril 10mg', resultado:'Atendida' },
+    { id:'H-003', paciente:'Ana Huanca Flores', fecha:'18 Feb 2025', medico:'Dr. Luis Paredes', especialidad:'Dermatología', diagnostico:'Dermatitis seborreica · Crema tópica', tratamiento:'Clotrimazol crema 1%', resultado:'Atendida' },
+    { id:'H-004', paciente:'Luis Torres Vega', fecha:'10 Ene 2025', medico:'Dr. Carlos Mendoza', especialidad:'Medicina General', diagnostico:'Paciente no asistió a la cita programada', tratamiento:'—', resultado:'Inasistencia' }
+  ],
+  notifications: [
+    { id:'N-001', tipo:'recordatorio', titulo:'Recordatorio de cita mañana', descripcion:'Cita con Dr. Carlos Mendoza mañana 28 de junio 08:00 AM. Llega 10 min antes.', tiempo:'Hace 2 horas', leida:false, icono:'⏰', chip:'Nueva', chipCls:'chip-amarillo' },
+    { id:'N-002', tipo:'cambio', titulo:'Cita reprogramada', descripcion:'Tu cita con Dra. Ana Torres fue movida al 02 de julio 11:30 AM.', tiempo:'Hace 1 día', leida:false, icono:'🔄', chip:'Cambio', chipCls:'chip-azul' },
+    { id:'N-003', tipo:'confirmacion', titulo:'Cita confirmada', descripcion:'Tu cita del 10 de julio con Dr. Luis Paredes ha sido confirmada.', tiempo:'Hace 2 días', leida:false, icono:'✅', chip:'Info', chipCls:'chip-verde' },
+    { id:'N-004', tipo:'cancelacion', titulo:'Cita cancelada', descripcion:'La cita del 05 de junio con Dra. María Ríos fue cancelada.', tiempo:'Hace 3 semanas', leida:true, icono:'✕', chip:'Cancelada', chipCls:'chip-rojo' },
+    { id:'N-005', tipo:'disponible', titulo:'Resumen de consulta disponible', descripcion:'El resumen del 12 de mayo con Dr. Mendoza está listo para descargar.', tiempo:'Hace 1 mes', leida:true, icono:'📋', chip:'Archivo', chipCls:'chip-gris' }
+  ],
+  reminders: [
+    { id:'R-001', fechaEnvio:'27 Jun 2025 08:00', paciente:'María García López', cita:'28 Jun 08:00', canal:'SMS', estado:'Entregado' },
+    { id:'R-002', fechaEnvio:'27 Jun 2025 08:00', paciente:'María García López', cita:'28 Jun 08:00', canal:'Correo', estado:'Entregado' },
+    { id:'R-003', fechaEnvio:'26 Jun 2025 08:00', paciente:'Juan Pérez Ramos', cita:'02 Jul 11:30', canal:'SMS', estado:'Entregado' },
+    { id:'R-004', fechaEnvio:'26 Jun 2025 08:00', paciente:'Juan Pérez Ramos', cita:'02 Jul 11:30', canal:'Correo', estado:'Fallido' },
+    { id:'R-005', fechaEnvio:'25 Jun 2025 08:00', paciente:'Ana Huanca Flores', cita:'10 Jul 15:00', canal:'SMS', estado:'Entregado' }
+  ],
+  accessLogs: [],
+  configReminders: { antelacion:'24 horas antes', canales:'SMS y correo', reprogActivado:true, cancelActivado:true },
+  nextId: { user:11, patient:6, appointment:8, diagnosis:4, history:5, notification:6, reminder:6 }
+};
+
+// ====================================================================
+// ══ ACCESS CONTROL ══
+// ====================================================================
+const ACCESO_MODULOS = {
+  dashboard:['Paciente','Médico','Administrativo'],
+  agendar:['Paciente','Administrativo'],
+  'mis-citas':['Paciente','Administrativo'],
+  historial:['Paciente','Médico','Administrativo'],
+  notificaciones:['Paciente','Médico','Administrativo'],
+  'agenda-medico':['Médico'],
+  diagnostico:['Médico'],
+  pacientes:['Administrativo'],
+  eficiencia:['Administrativo'],
+  seguridad:['Administrativo'],
+  recordatorios:['Administrativo']
+};
+
+// ====================================================================
+// ══ CONFIRMATION MODAL SYSTEM ══
+// ====================================================================
+let accionPendiente = null;
+
+function showConfirm(titulo, msg, extrasHtml, callback) {
+  document.getElementById('confirm-titulo').textContent = titulo;
+  document.getElementById('confirm-msg').textContent = msg;
+  const extras = document.getElementById('confirm-extras');
+  extras.innerHTML = extrasHtml || '';
+  accionPendiente = callback;
+  document.getElementById('modal-confirmar').classList.add('visible');
+}
+
+function cerrarModalConfirm() {
+  document.getElementById('modal-confirmar').classList.remove('visible');
+  accionPendiente = null;
+}
+
+function ejecutarAccionPendiente() {
+  if (typeof accionPendiente === 'function') {
+    accionPendiente();
+    accionPendiente = null;
+  }
+}
+
+// ====================================================================
+// ══ SEARCH / FILTER ══
+// ====================================================================
+function filtrarDatos(data, query, campos) {
+  if (!query || !query.trim()) return data;
+  const q = query.toLowerCase().trim();
+  return data.filter(item =>
+    campos.some(campo => String(item[campo]).toLowerCase().includes(q))
+  );
+}
+
+// ====================================================================
+// ══ UTILITY ══
+// ====================================================================
+function hoyStr() {
+  const d = new Date();
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  return d.getDate() + ' ' + meses[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function ahoraStr() {
+  const d = new Date();
+  return d.getDate() + '/' + (d.getMonth()+1) + '/' + d.getFullYear() + ' ' + d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function agregarNotificacion(tipo, titulo, desc, icono, chip, chipCls) {
+  const n = {
+    id:'N-' + String(mockDB.nextId.notification++).padStart(3,'0'),
+    tipo, titulo, descripcion:desc, tiempo:'Hace unos segundos',
+    leida:false, icono:icono||'📢', chip:chip||'Nueva', chipCls:chipCls||'chip-amarillo'
+  };
+  mockDB.notifications.unshift(n);
+}
+
+// ====================================================================
+// ══ CRUD: CITAS ══
+// ====================================================================
+function agregarCitaMock(paciente, medico, especialidad, fecha, hora, motivo) {
+  const cita = {
+    id:'C-' + String(mockDB.nextId.appointment++).padStart(3,'0'),
+    fecha, hora, paciente, dni:'—',
+    medico, especialidad, motivo,
+    estado:'Pendiente', registro:'—'
+  };
+  mockDB.appointments.push(cita);
+  agregarNotificacion('pendiente','Cita registrada','Tu cita con ' + medico + ' el ' + fecha + ' a las ' + hora + ' está pendiente de confirmación.','📅','Pendiente','chip-amarillo');
+  return cita;
+}
+
+function cancelarCitaMock(idCita, motivo) {
+  const cita = mockDB.appointments.find(c => c.id === idCita);
+  if (!cita) return false;
+  cita.estado = 'Cancelada';
+  cita.registro = motivo;
+  agregarNotificacion('cancelacion','Cita cancelada','La cita del ' + cita.fecha + ' con ' + cita.medico + ' fue cancelada. Motivo: ' + motivo,'✕','Cancelada','chip-rojo');
+  return true;
+}
+
+function reprogramarCitaMock(idCita, nuevaFecha, nuevaHora) {
+  const cita = mockDB.appointments.find(c => c.id === idCita);
+  if (!cita) return false;
+  cita.fecha = nuevaFecha;
+  cita.hora = nuevaHora;
+  cita.estado = 'Reprogramada';
+  agregarNotificacion('cambio','Cita reprogramada','Tu cita con ' + cita.medico + ' fue movida al ' + nuevaFecha + ' ' + nuevaHora + '.','🔄','Cambio','chip-azul');
+  return true;
+}
+
+function confirmarCitaMock(idCita) {
+  const cita = mockDB.appointments.find(c => c.id === idCita);
+  if (!cita) return false;
+  cita.estado = 'Confirmada';
+  agregarNotificacion('confirmacion','Cita confirmada','Tu cita del ' + cita.fecha + ' con ' + cita.medico + ' ha sido confirmada.','✅','Confirmada','chip-verde');
+  return true;
+}
+
+function rechazarCitaMock(idCita) {
+  const cita = mockDB.appointments.find(c => c.id === idCita);
+  if (!cita) return false;
+  cita.estado = 'Rechazada';
+  cita.registro = 'Rechazada por el médico';
+  agregarNotificacion('cancelacion','Cita rechazada','La cita del ' + cita.fecha + ' con ' + cita.medico + ' fue rechazada. Contacta al médico para más detalles.','✕','Rechazada','chip-rojo');
+  return true;
+}
+
+function getProximasCitasVencer() {
+  const hoy = new Date();
+  return mockDB.appointments.filter(c => {
+    if (c.estado === 'Cancelada' || c.estado === 'Rechazada') return false;
+    const partes = c.fecha.split(' ');
+    const meses = {Ene:0,Feb:1,Mar:2,Abr:3,May:4,Jun:5,Jul:6,Ago:7,Sep:8,Oct:9,Nov:10,Dic:11};
+    const dia = parseInt(partes[0]);
+    const mes = meses[partes[1]] || 0;
+    const anio = parseInt(partes[2]) || 2025;
+    const fechaCita = new Date(anio, mes, dia);
+    const diff = (fechaCita - hoy) / (1000 * 60 * 60 * 24);
+    return diff >= 0 && diff <= 3;
+  });
+}
+
+// ====================================================================
+// ══ CRUD: DIAGNÓSTICOS ══
+// ====================================================================
+function guardarDiagnosticoMock(paciente, medico, fecha, diagnostico, tratamiento, medicamento, dosis, duracion, indicaciones, notas) {
+  const d = {
+    id:'D-' + String(mockDB.nextId.diagnosis++).padStart(3,'0'),
+    idCita:'—', paciente, medico, fecha,
+    diagnostico, tratamiento, medicamento, dosis, duracion, indicaciones, notas
+  };
+  mockDB.diagnoses.push(d);
+  mockDB.medicalHistory.push({
+    id:'H-' + String(mockDB.nextId.history++).padStart(3,'0'),
+    paciente, fecha, medico, especialidad:'—',
+    diagnostico, tratamiento, resultado:'Atendida'
+  });
+  agregarNotificacion('disponible','Atención registrada','El diagnóstico de ' + paciente + ' ha sido registrado correctamente.','🩺','Completado','chip-verde');
+  return d;
+}
+
+// ====================================================================
+// ══ CRUD: PACIENTES ══
+// ====================================================================
+function agregarPacienteMock(nombre, dni, telefono, email, medico) {
+  if (mockDB.patients.some(p => p.dni === dni)) {
+    mostrarToast('⚠️ Ya existe un paciente con ese DNI');
+    return null;
+  }
+  const p = {
+    id:'P-' + String(mockDB.nextId.patient++).padStart(3,'0'),
+    nombre, dni, telefono, email,
+    ultimaConsulta:'—', proximaCita:'—',
+    medicoTratante:medico, estado:'Activo',
+    fechaReg: hoyStr()
+  };
+  mockDB.patients.push(p);
+  return p;
+}
+
+// ====================================================================
+// ══ CRUD: USUARIOS ══
+// ====================================================================
+function toggleEstadoUsuario(id) {
+  const u = mockDB.users.find(user => user.id === id);
+  if (!u) return;
+  u.estado = u.estado === 'Activo' ? 'Inactivo' : 'Activo';
+}
+
+// ====================================================================
+// ══ RENDERING: MÓDULOS ══
+// ====================================================================
+function renderizarModulo(mod) {
+  switch(mod) {
+    case 'mis-citas': renderizarCitas(); break;
+    case 'historial': renderizarHistorial(); break;
+    case 'notificaciones': renderizarNotificaciones(); break;
+    case 'eficiencia': renderizarEficiencia(); break;
+    case 'pacientes': renderizarPacientes(); break;
+    case 'seguridad': renderizarUsuarios(); renderizarLogsAccesos(); break;
+    case 'agenda-medico': renderizarAgendaMedico(); break;
+    case 'recordatorios': renderizarRecordatorios(); break;
+    case 'dashboard': renderizarDashboardCitas(); break;
+    case 'agendar': renderizarMedicos(); break;
+  }
+}
+
+// ── Dashboard: Citas próximas ──
+function renderizarDashboardCitas() {
+  const tbody = document.getElementById('dashboard-citas-tbody');
+  if (!tbody) return;
+  const proximas = getProximasCitasVencer();
+  const mostrar = proximas.length > 0 ? proximas : mockDB.appointments.filter(c => c.estado !== 'Cancelada').slice(0, 3);
+  if (mostrar.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--texto-sec);padding:20px;">No hay citas próximas</td></tr>';
+    return;
+  }
+  tbody.innerHTML = mostrar.map(c => {
+    const chips = { Confirmada:'chip-verde', Pendiente:'chip-amarillo', Programada:'chip-azul', Cancelada:'chip-rojo', Reprogramada:'chip-azul', Rechazada:'chip-rojo' };
+    return `<tr><td>${c.fecha}</td><td>${c.hora}</td><td>${c.medico}</td><td>${c.especialidad}</td><td><span class="chip ${chips[c.estado]||'chip-gris'}">${c.estado}</span></td>
+      <td>${c.estado==='Cancelada'||c.estado==='Rechazada'?'—':
+        '<button class="btn-icon" onclick="showConfirm(\'✏️ Reprogramar cita\',\'¿Reprogramar cita del '+c.fecha+' con '+c.medico+'?\',\'<div class=\\\'form-group\\\'><label>Nueva fecha</label><input type=\\\'date\\\' id=\\\'rep-fecha\\\' style=\\\'width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;\\\'></div><div class=\\\'form-group\\\'><label>Nuevo horario</label><select id=\\\'rep-hora\\\' style=\\\'width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;\\\'><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option></select></div>\',()=>{const f=document.getElementById(\'rep-fecha\');const h=document.getElementById(\'rep-hora\');if(f&&f.value&&h){reprogramarCitaMock(\''+c.id+'\',f.value.split(\'-\').reverse().join(\'/\'),h.value);renderizarCitas();renderizarDashboardCitas();mostrarToast(\'✅ Cita reprogramada correctamente\')}else mostrarToast(\'⚠️ Selecciona fecha y hora\')})\">✏️</button>'+
+        '<button class="btn-icon" onclick="showConfirm(\'⚠️ Cancelar cita\',\'¿Cancelar cita del '+c.fecha+' con '+c.medico+'?\',\'<div class=\\\'form-group\\\'><label>Motivo</label><select id=\\\'can-motivo\\\' style=\\\'width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;\\\'><option>Inconveniente personal</option><option>Mejoría del paciente</option><option>Emergencia</option><option>Cambio de médico</option><option>Otro</option></select></div>\',()=>{const m=document.getElementById(\'can-motivo\');cancelarCitaMock(\''+c.id+'\',m?m.value:\'No especificado\');renderizarCitas();renderizarDashboardCitas();mostrarToast(\'✅ Cita cancelada. Notificación enviada.\')})\">✕</button>'
+      }</td></tr>`;
+  }).join('');
+}
+
+// ── Mis Citas ──
+function renderizarCitas(filtroTexto) {
+  const tbody = document.getElementById('citas-tbody');
+  if (!tbody) return;
+  let data = [...mockDB.appointments];
+  if (filtroTexto) data = filtrarDatos(data, filtroTexto, ['paciente','medico','motivo','estado']);
+  const filtroEstado = document.getElementById('filtro-estado-citas');
+  if (filtroEstado && filtroEstado.value !== 'Todos los estados') {
+    data = data.filter(c => c.estado === filtroEstado.value);
+  }
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--texto-sec);padding:20px;">No se encontraron citas</td></tr>';
+    return;
+  }
+  const chips = { Confirmada:'chip-verde', Pendiente:'chip-amarillo', Programada:'chip-azul', Cancelada:'chip-rojo', Reprogramada:'chip-azul', Rechazada:'chip-rojo' };
+  tbody.innerHTML = data.map((c,i) => {
+    const num = '#' + String(i+1).padStart(3,'0');
+    return `<tr><td>${num}</td><td>${c.fecha}</td><td>${c.hora}</td><td>${c.medico}</td><td>${c.especialidad}</td><td>${c.motivo}</td>
+      <td><span class="chip ${chips[c.estado]||'chip-gris'}">${c.estado}</span></td>
+      <td>${c.estado==='Cancelada'||c.estado==='Rechazada'?'<button class="btn-icon" onclick="irA(\'agendar\')">🔄</button>':
+        '<button class="btn-icon" onclick="abrirModalReprogramar(\''+c.id+'\')">✏️</button>'+
+        '<button class="btn-icon" onclick="showConfirm(\'⚠️ Cancelar cita\',\'¿Cancelar cita del '+c.fecha+'?\',\'<div class=\\\'form-group\\\'><label>Motivo</label><select id=\\\'can-motivo\\\' style=\\\'width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;\\\'><option>Inconveniente personal</option><option>Mejoría del paciente</option><option>Emergencia</option><option>Cambio de médico</option><option>Otro</option></select></div>\',()=>{const m=document.getElementById(\'can-motivo\');cancelarCitaMock(\''+c.id+'\',m?m.value:\'No especificado\');renderizarCitas();renderizarDashboardCitas();mostrarToast(\'✅ Cita cancelada\')})\">✕</button>'
+      }</td></tr>`;
+  }).join('');
+}
+
+function abrirModalReprogramar(idCita) {
+  const cita = mockDB.appointments.find(c => c.id === idCita);
+  if (!cita) return;
+  showConfirm('✏️ Reprogramar cita', 'Cita con ' + cita.medico + ' el ' + cita.fecha + ' ' + cita.hora,
+    '<div class="form-group"><label>Nueva fecha</label><input type="date" id="rep-fecha" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>' +
+    '<div class="form-group"><label>Nuevo horario</label><select id="rep-hora" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;">' +
+    '<option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option>' +
+    '<option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option></select></div>',
+    () => {
+      const f = document.getElementById('rep-fecha');
+      const h = document.getElementById('rep-hora');
+      if (f && f.value && h) {
+        reprogramarCitaMock(idCita, f.value.split('-').reverse().join('/'), h.value);
+        renderizarCitas(); renderizarDashboardCitas();
+        mostrarToast('✅ Cita reprogramada correctamente');
+      } else mostrarToast('⚠️ Selecciona fecha y hora');
+    }
+  );
+}
+
+// ── Historial ──
+function renderizarHistorial(filtroTexto, filtroEspecialidad) {
+  const container = document.getElementById('historial-container');
+  if (!container) return;
+  let data = [...mockDB.medicalHistory];
+  if (filtroTexto) data = filtrarDatos(data, filtroTexto, ['paciente','medico','diagnostico']);
+  if (filtroEspecialidad && filtroEspecialidad !== 'Todas') data = data.filter(h => h.especialidad === filtroEspecialidad);
+  if (data.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:var(--texto-sec);padding:30px;">No hay registros en el historial</div>';
+    return;
+  }
+  container.innerHTML = data.map(h => {
+    const partes = h.fecha.split(' ');
+    const dia = partes[0];
+    const mes = (partes[1]||'').substring(0,3).toUpperCase();
+    const esInasistencia = h.resultado === 'Inasistencia';
+    const bg = esInasistencia ? 'style="background:var(--rojo-claro);"' : '';
+    const colorDia = esInasistencia ? 'style="color:var(--rojo);"' : '';
+    const colorMes = esInasistencia ? 'style="color:var(--rojo);"' : '';
+    const chipCls = esInasistencia ? 'chip-rojo' : 'chip-verde';
+    return `<div class="hist-item">
+      <div class="hist-fecha" ${bg}><div class="dia" ${colorDia}>${dia}</div><div class="mes" ${colorMes}>${mes}</div></div>
+      <div class="hist-info"><div class="hist-titulo">${h.especialidad} — ${h.medico}</div><div class="hist-sub">${h.diagnostico} · ${h.tratamiento}</div></div>
+      <span class="chip ${chipCls}">${h.resultado}</span>
+      <button class="btn-icon" onclick="mostrarDetalleHistorial('${h.id}')">📄 Ver</button>
+    </div>`;
+  }).join('');
+}
+
+function mostrarDetalleHistorial(id) {
+  const h = mockDB.medicalHistory.find(x => x.id === id);
+  if (!h) return;
+  showConfirm('📄 Detalle de atención', 'Atención del ' + h.fecha,
+    '<div style="text-align:left;font-size:12px;line-height:1.8;">' +
+    '<b>Paciente:</b> ' + h.paciente + '<br>' +
+    '<b>Médico:</b> ' + h.medico + '<br>' +
+    '<b>Especialidad:</b> ' + h.especialidad + '<br>' +
+    '<b>Diagnóstico:</b> ' + h.diagnostico + '<br>' +
+    '<b>Tratamiento:</b> ' + h.tratamiento + '<br>' +
+    '<b>Resultado:</b> ' + h.resultado + '</div>',
+    () => { mostrarToast('📄 Descargando resumen...'); }
+  );
+  document.querySelector('#modal-confirmar .btn-rol').textContent = '📄 Descargar resumen';
+}
+
+// ── Notificaciones ──
+function renderizarNotificaciones() {
+  const container = document.getElementById('notificaciones-container');
+  if (!container) return;
+  if (mockDB.notifications.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:var(--texto-sec);padding:30px;">No hay notificaciones</div>';
+    return;
+  }
+  container.innerHTML = mockDB.notifications.map(n =>
+    `<div class="noti-item ${n.leida?'':'no-leida'}">
+      <div class="noti-icono" style="background:var(--${n.tipo==='recordatorio'?'amarillo':n.tipo==='cambio'?'rol':n.tipo==='confirmacion'?'verde':n.tipo==='cancelacion'?'rojo':'gris'}-claro);">${n.icono}</div>
+      <div style="flex:1;"><div class="noti-titulo">${n.titulo}</div><div class="noti-desc">${n.descripcion}</div><div class="noti-tiempo">${n.tiempo}</div></div>
+      <span class="chip ${n.chipCls}">${n.chip}</span>
+    </div>`
+  ).join('');
+}
+
+function marcarTodasLeidas() {
+  mockDB.notifications.forEach(n => n.leida = true);
+  renderizarNotificaciones();
+  mostrarToast('✅ Todas las notificaciones marcadas como leídas');
+}
+
+// ── Eficiencia Médica ──
+function renderizarEficiencia(filtroTexto) {
+  const tbody = document.getElementById('eficiencia-tbody');
+  if (!tbody) return;
+  const medicos = mockDB.users.filter(u => u.rol === 'Médico');
+  let data = medicos.map(m => {
+    const citasMedico = mockDB.appointments.filter(c => c.medico.includes(m.nombre.split(' ')[0]));
+    const total = citasMedico.length || Math.floor(Math.random() * 20) + 30;
+    const cumplidos = Math.floor(total * (0.85 + Math.random() * 0.12));
+    const tardanzas = Math.floor(Math.random() * 5);
+    const inasistencias = Math.floor(Math.random() * 3);
+    const puntualidad = Math.round((cumplidos / total) * 100);
+    let estado = 'Excelente', chipCls = 'chip-verde';
+    if (puntualidad < 85) { estado = 'Regular'; chipCls = 'chip-amarillo'; }
+    else if (puntualidad < 92) { estado = 'Bueno'; chipCls = 'chip-azul'; }
+    let barColor = 'var(--verde)';
+    if (puntualidad < 85) barColor = 'var(--amarillo)';
+    else if (puntualidad < 92) barColor = 'var(--rol-color)';
+    return { nombre:m.nombre, especialidad:'Medicina', total, cumplidos, tardanzas, inasistencias, puntualidad, estado, chipCls, barColor };
+  });
+  if (filtroTexto) data = filtrarDatos(data, filtroTexto, ['nombre','especialidad','estado']);
+  tbody.innerHTML = data.map(d =>
+    `<tr><td><strong>${d.nombre}</strong></td><td>${d.especialidad}</td><td>${d.total}</td><td>${d.cumplidos}</td><td>${d.tardanzas}</td><td>${d.inasistencias}</td>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="prog-bar" style="width:80px;"><div class="prog-fill" style="width:${d.puntualidad}%;background:${d.barColor};"></div></div><span style="font-size:11px;font-weight:700;color:${d.barColor};">${d.puntualidad}%</span></div></td>
+      <td><span class="chip ${d.chipCls}">${d.estado}</span></td></tr>`
+  ).join('');
+  // Update stat cards
+  const totalPunt = data.length ? Math.round(data.reduce((s,d) => s + d.puntualidad, 0) / data.length) : 0;
+  const totalCump = data.reduce((s,d) => s + d.cumplidos, 0);
+  const totalProg = data.reduce((s,d) => s + d.total, 0);
+  const totalTard = data.reduce((s,d) => s + d.tardanzas, 0);
+  const totalInas = data.reduce((s,d) => s + d.inasistencias, 0);
+  const stats = document.querySelectorAll('#mod-eficiencia .stat-card .num');
+  if (stats.length >= 4) {
+    stats[0].textContent = totalPunt + '%';
+    stats[1].textContent = totalCump;
+    stats[2].textContent = totalTard;
+    stats[3].textContent = totalInas;
+  }
+  const subs = document.querySelectorAll('#mod-eficiencia .stat-card .sub');
+  if (subs.length >= 4) {
+    subs[0].innerHTML = '↑ Calculado sobre ' + data.length + ' médico(s)';
+    subs[1].innerHTML = '<span class="chip chip-azul">de ' + totalProg + ' programados</span>';
+    subs[3].innerHTML = '<span class="chip chip-rojo">Justificadas: ' + Math.floor(totalInas/2) + '</span>';
+  }
+}
+
+// ── Pacientes ──
+function renderizarPacientes(filtroTexto) {
+  const tbody = document.getElementById('pacientes-tbody');
+  if (!tbody) return;
+  let data = [...mockDB.patients];
+  if (filtroTexto) data = filtrarDatos(data, filtroTexto, ['nombre','dni','medicoTratante','estado']);
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--texto-sec);padding:20px;">No se encontraron pacientes</td></tr>';
+    return;
+  }
+  const chips = { 'Activo':'chip-verde', 'Sin cita':'chip-amarillo', 'Inactivo':'chip-rojo' };
+  tbody.innerHTML = data.map(p =>
+    `<tr><td>${p.id}</td><td><strong>${p.nombre}</strong></td><td>${p.dni}</td><td>${p.ultimaConsulta}</td><td>${p.proximaCita}</td><td>${p.medicoTratante}</td>
+      <td><span class="chip ${chips[p.estado]||'chip-gris'}">${p.estado}</span></td>
+      <td><button class="btn-icon" onclick="mostrarFichaPaciente('${p.id}')">📋 Ver</button><button class="btn-icon" onclick="irA('agendar')">📅 Cita</button></td></tr>`
+  ).join('');
+}
+
+function mostrarFichaPaciente(idPaciente) {
+  const p = mockDB.patients.find(x => x.id === idPaciente);
+  if (!p) return;
+  const historial = mockDB.medicalHistory.filter(h => h.paciente === p.nombre);
+  const historialHtml = historial.length > 0
+    ? historial.map(h => `<div style="padding:6px 0;border-bottom:1px solid var(--gris-borde);font-size:11px;"><b>${h.fecha}</b> — ${h.especialidad}: ${h.diagnostico}</div>`).join('')
+    : '<div style="font-size:11px;color:var(--texto-sec);">Sin atenciones registradas</div>';
+  showConfirm('📋 Ficha: ' + p.nombre, 'DNI: ' + p.dni + ' | Tel: ' + p.telefono + ' | Email: ' + p.email,
+    '<div style="text-align:left;margin-top:10px;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">📜 Historial clínico</div>' + historialHtml + '</div>',
+    () => { mostrarToast('👤 Ficha de paciente cerrada'); }
+  );
+  document.querySelector('#modal-confirmar .btn-rol').textContent = 'Cerrar ficha';
+}
+
+// ── Usuarios ──
+function renderizarUsuarios(filtroTexto) {
+  const tbody = document.getElementById('usuarios-tbody');
+  if (!tbody) return;
+  let data = [...mockDB.users];
+  if (filtroTexto) data = filtrarDatos(data, filtroTexto, ['nombre','email','rol','estado']);
+  const chips = { 'Médico':'chip-verde', 'Paciente':'chip-azul', 'Administrativo':'chip' };
+  const estChips = { 'Activo':'chip-verde', 'Inactivo':'chip-rojo' };
+  tbody.innerHTML = data.map(u =>
+    `<tr><td><strong>${u.nombre}</strong></td><td>${u.email}</td><td><span class="chip ${chips[u.rol]||'chip-gris'}">${u.rol}</span></td><td>${u.ultimoAcceso}</td>
+      <td><span class="chip ${estChips[u.estado]||'chip-gris'}">${u.estado}</span></td>
+      <td>${u.rol==='Administrativo'?'<button class="btn-icon" style="opacity:.3;cursor:not-allowed;">🔒</button>':
+        '<button class="btn-icon" onclick="showConfirm(\'🔐 Cambiar estado\',\'¿'+(u.estado==='Activo'?'Suspender':'Reactivar')+' a '+u.nombre+'?\',\'\',()=>{toggleEstadoUsuario(\''+u.id+'\');renderizarUsuarios();mostrarToast(\'✅ Usuario '+(u.estado==='Activo'?'suspendido':'reactivado')+'\')})\">'+(u.estado==='Activo'?'🔒':'🔓')+'</button>'
+      }</td></tr>`
+  ).join('');
+}
+
+function renderizarLogsAccesos() {
+  const container = document.getElementById('logs-accesos-container');
+  if (!container) return;
+  const logs = mockDB.accessLogs.slice(-10).reverse();
+  container.innerHTML = logs.length === 0
+    ? '<div style="font-size:11px;color:var(--texto-sec);padding:10px;">Sin registros de acceso</div>'
+    : logs.map(l =>
+      '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--gris-borde);font-size:11px;">' +
+      '<span>' + l.usuario + '</span><span>' + (l.exito ? '✅ Exitoso' : '❌ ' + (l.motivo||'Fallido')) + '</span>' +
+      '<span style="color:var(--texto-sec);">' + (l.fecha ? new Date(l.fecha).toLocaleString('es-PE') : '—') + '</span></div>'
+    ).join('');
+}
+
+// ── Agenda Médico ──
+function renderizarAgendaMedico() {
+  const tbody = document.getElementById('agenda-tbody');
+  if (!tbody) return;
+  const hoy = '28 Jun 2025';
+  const citasHoy = mockDB.appointments.filter(c => c.fecha === hoy);
+  if (citasHoy.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--texto-sec);padding:20px;">No hay citas para hoy</td></tr>';
+    return;
+  }
+  const stats = { total: citasHoy.length, confirmadas:0, pendientes:0, canceladas:0 };
+  const chips = { Pendiente:'chip-amarillo', Confirmada:'chip-verde', Programada:'chip-azul', Cancelada:'chip-rojo' };
+  tbody.innerHTML = citasHoy.sort((a,b) => a.hora.localeCompare(b.hora)).map(c => {
+    if (c.estado === 'Confirmada') stats.confirmadas++;
+    else if (c.estado === 'Pendiente' || c.estado === 'Programada') stats.pendientes++;
+    else if (c.estado === 'Cancelada') stats.canceladas++;
+    const puedeAtender = c.estado === 'Confirmada' || c.estado === 'Programada';
+    const estaPendiente = c.estado === 'Pendiente' || c.estado === 'Programada';
+    return `<tr><td>${c.hora}</td><td><strong>${c.paciente}</strong></td><td>${c.dni}</td><td>${c.motivo}</td>
+      <td><span class="chip ${chips[c.estado]||'chip-gris'}">${c.estado}</span></td>
+      <td>
+        <button class="btn-icon" onclick="mostrarToast('👤 Abriendo ficha de paciente...')">📋 Ficha</button>
+        ${estaPendiente ? '<button class="btn-icon" onclick="showConfirm(\'✔ Confirmar cita\',\'¿Confirmar cita de '+c.paciente+' a las '+c.hora+'?\',\'\',()=>{confirmarCitaMock(\''+c.id+'\');renderizarAgendaMedico();mostrarToast(\'✅ Cita confirmada\')})\'">✔</button>' +
+          '<button class="btn-icon" onclick="showConfirm(\'✕ Rechazar cita\',\'¿Rechazar cita de '+c.paciente+' a las '+c.hora+'?\',\'<div class=\\\'form-group\\\'><label>Motivo</label><input type=\\\'text\\\' id=\\\'rech-motivo\\\' placeholder=\\\'Indica el motivo...\\\' style=\\\'width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;\\\'></div>\',()=>{rechazarCitaMock(\''+c.id+'\');renderizarAgendaMedico();mostrarToast(\'❌ Cita rechazada\')})\'">✕</button>' : ''}
+        ${puedeAtender ? '<button class="btn-icon" onclick="irA(\'diagnostico\')">🩺 Atender</button>' : ''}
+      </td></tr>`;
+  }).join('');
+  // Update stats
+  const el = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  el('agenda-total', stats.total);
+  el('agenda-confirmadas', stats.confirmadas);
+  el('agenda-pendientes', stats.pendientes);
+  el('agenda-canceladas', stats.canceladas);
+}
+
+// ── Médicos (Agendar) ──
+function renderizarMedicos(filtroTexto) {
+  const container = document.getElementById('medicos-container');
+  if (!container) return;
+  const medicos = mockDB.users.filter(u => u.rol === 'Médico');
+  let data = medicos.map(m => {
+    const apellido = m.nombre.split(' ').slice(1).join(' ');
+    const iniciales = (m.nombre.split(' ')[0][0] || '') + (apellido ? apellido[0] : '');
+    const esp = ['Medicina General','Cardiología','Dermatología','Pediatría'];
+    const especialidad = esp[medicos.indexOf(m) % esp.length];
+    const dias = ['Lun-Vie','Mar-Sáb','Lun-Jue','Lun-Vie'];
+    const disponibilidad = mockDB.appointments.filter(c => c.medico.includes(m.nombre.split(' ')[0]) && c.estado !== 'Cancelada' && c.estado !== 'Rechazada').length < 15 ? 'Disponible' : 'Parcial';
+    const chipCls = disponibilidad === 'Disponible' ? 'chip-verde' : 'chip-amarillo';
+    const colores = ['var(--rol-claro)','#e6f5ee','#fef4e8','#fdecea'];
+    const coloresTxt = ['var(--rol-color)','#1a8a5a','#e67e22','#c0392b'];
+    const idx = medicos.indexOf(m) % colores.length;
+    return { nombre:m.nombre, iniciales, especialidad, dias:dias[idx], disponibilidad, chipCls, color:colores[idx], colorTxt:coloresTxt[idx], id:m.id };
+  });
+  if (filtroTexto) data = filtrarDatos(data, filtroTexto, ['nombre','especialidad','disponibilidad']);
+  container.innerHTML = data.length === 0
+    ? '<div style="text-align:center;color:var(--texto-sec);padding:20px;">No se encontraron médicos</div>'
+    : data.map(d =>
+      `<div class="medico-card" onclick="selMedico(this)" data-id="${d.id}">
+        <div class="m-av" style="background:${d.color};color:${d.colorTxt};">${d.iniciales}</div>
+        <div><div class="m-nombre">${d.nombre}</div><div class="m-esp">${d.especialidad} · ${d.dias}</div></div>
+        <span class="chip ${d.chipCls}" style="margin-left:auto;">${d.disponibilidad}</span>
+      </div>`
+    ).join('');
+  // Re-select first if none selected
+  if (!document.querySelector('.medico-card.activo') && data.length > 0) {
+    const first = document.querySelector('.medico-card');
+    if (first) first.classList.add('activo');
+  }
+}
+
+// ── Recordatorios ──
+function renderizarRecordatorios(filtroTexto) {
+  const tbody = document.getElementById('recordatorios-tbody');
+  if (!tbody) return;
+  let data = [...mockDB.reminders];
+  if (filtroTexto) data = filtrarDatos(data, filtroTexto, ['paciente','canal','estado']);
+  const canalChip = { 'SMS':'chip-azul', 'Correo':'chip-azul' };
+  const estChips = { 'Entregado':'chip-verde', 'Fallido':'chip-rojo', 'Pendiente':'chip-amarillo' };
+  tbody.innerHTML = data.map(r =>
+    `<tr><td>${r.fechaEnvio}</td><td>${r.paciente}</td><td>${r.cita}</td>
+      <td><span class="chip ${canalChip[r.canal]||'chip-gris'}">${r.canal}</span></td>
+      <td><span class="chip ${estChips[r.estado]||'chip-gris'}">${r.estado}</span></td>
+      <td><button class="btn-icon" onclick="mostrarToast('📄 Detalle del recordatorio')">👁️</button></td></tr>`
+  ).join('');
+}
+
+// ====================================================================
+// ══ SIMULACIONES ══
+// ====================================================================
+function simularEnvioRecordatorios() {
+  showConfirm('⏰ Enviar recordatorios', '¿Enviar recordatorios automáticos a todos los pacientes con citas próximas?',
+    '<div style="font-size:12px;color:var(--texto-sec);">Se enviarán por ' + mockDB.configReminders.canales + ' con ' + mockDB.configReminders.antelacion + ' de antelación.</div>',
+    () => {
+      const pendientes = mockDB.appointments.filter(c => c.estado !== 'Cancelada' && c.estado !== 'Rechazada');
+      let enviados = 0, fallidos = 0;
+      pendientes.forEach(c => {
+        const canales = mockDB.configReminders.canales === 'SMS y correo' ? ['SMS','Correo'] : [mockDB.configReminders.canales];
+        canales.forEach(canal => {
+          const r = { id:'R-' + String(mockDB.nextId.reminder++).padStart(3,'0'), fechaEnvio:ahoraStr(), paciente:c.paciente, cita:c.fecha+' '+c.hora, canal, estado:'Entregado' };
+          if (Math.random() > 0.05) { mockDB.reminders.push(r); enviados++; }
+          else { r.estado = 'Fallido'; mockDB.reminders.push(r); fallidos++; }
+        });
+      });
+      renderizarRecordatorios();
+      mostrarToast('✅ ' + enviados + ' recordatorios enviados' + (fallidos > 0 ? ', ' + fallidos + ' fallidos' : ''));
+    }
+  );
+}
+
+function simularLiberarEspacios() {
+  const vencidas = mockDB.appointments.filter(c =>
+    c.estado === 'Confirmada' && c.fecha === '28 Jun 2025' &&
+    parseInt(c.hora) < 8
+  );
+  if (vencidas.length === 0) {
+    mostrarToast('⏰ No hay citas vencidas por tolerancia');
+    return;
+  }
+  showConfirm('⏰ Liberar espacios por tolerancia', vencidas.length + ' cita(s) han excedido el tiempo de tolerancia. ¿Liberar espacios?', '', () => {
+    vencidas.forEach(c => { c.estado = 'Cancelada'; c.registro = 'Tolerancia vencida'; });
+    renderizarAgendaMedico();
+    renderizarCitas();
+    mostrarToast('✅ ' + vencidas.length + ' espacio(s) liberado(s)');
+  });
+}
+
+function simularAlertarMedicosCancelaciones() {
+  const canceladas = mockDB.appointments.filter(c => c.estado === 'Cancelada' && c.registro !== 'Tolerancia vencida');
+  if (canceladas.length === 0) {
+    mostrarToast('📢 No hay cancelaciones recientes para reportar');
+    return;
+  }
+  const afectados = [...new Set(canceladas.map(c => c.medico))];
+  showConfirm('📢 Alertar médicos', 'Se notificará a ' + afectados.length + ' médico(s) sobre ' + canceladas.length + ' cancelación(es). ¿Deseas continuar?',
+    '<div style="font-size:12px;max-height:120px;overflow-y:auto;">' + canceladas.map(c =>
+      '<div style="padding:4px 0;border-bottom:1px solid var(--gris-borde);">❌ ' + c.fecha + ' ' + c.hora + ' — ' + c.paciente + ' (' + c.medico + ')</div>'
+    ).join('') + '</div>',
+    () => {
+      afectados.forEach(m => {
+        agregarNotificacion('alerta','Cancelación reportada','Se ha notificado a ' + m + ' sobre cancelaciones en su agenda.','📢','Alerta','chip-rojo');
+      });
+      renderizarNotificaciones();
+      mostrarToast('✅ ' + afectados.length + ' médico(s) notificado(s)');
+    }
+  );
+}
+
+// ====================================================================
+// ══ EVENT LISTENERS SETUP ══
+// ====================================================================
+function inicializarEventos() {
+  // Search inputs
+  document.querySelectorAll('.buscador').forEach(input => {
+    input.addEventListener('input', function() {
+      const q = this.value;
+      const id = this.id;
+      if (id === 'buscar-medicos') { renderizarMedicos(q); return; }
+      const parent = this.closest('.tabla-card') || this.closest('.sec-header') || this.closest('div');
+      if (parent && parent.querySelector('#citas-tbody')) renderizarCitas(q);
+      else if (parent && parent.querySelector('#historial-container')) renderizarHistorial(q);
+      else if (parent && parent.querySelector('#eficiencia-tbody')) renderizarEficiencia(q);
+      else if (parent && parent.querySelector('#pacientes-tbody')) renderizarPacientes(q);
+      else if (parent && parent.querySelector('#usuarios-tbody')) renderizarUsuarios(q);
+      else if (parent && parent.querySelector('#agenda-tbody')) renderizarAgendaMedico();
+      else if (parent && parent.querySelector('#recordatorios-tbody')) renderizarRecordatorios(q);
+    });
+  });
+
+  // Filter selects
+  const filtroEstado = document.getElementById('filtro-estado-citas');
+  if (filtroEstado) filtroEstado.addEventListener('change', () => renderizarCitas());
+
+  // Especialidad filter for historial
+  const filtroEsp = document.getElementById('filtro-especialidad-historial');
+  if (filtroEsp) filtroEsp.addEventListener('change', function() {
+    renderizarHistorial('', this.value);
+  });
+
+  // Confirm appointment flow in agendar
+  const btnConfirmarCita = document.querySelector('#mod-agendar .btn-primary');
+  if (btnConfirmarCita) {
+    btnConfirmarCita.addEventListener('click', function(e) {
+      e.preventDefault();
+      const selectedMedico = document.querySelector('.medico-card.activo .m-nombre');
+      const selectedHorario = document.querySelector('.horario-btn.activo');
+      const motivoSelect = document.querySelector('#mod-agendar select');
+      const fechaSpan = document.getElementById('fecha-sel');
+      if (!selectedMedico || !selectedHorario) {
+        mostrarToast('⚠️ Selecciona un médico y un horario');
+        return;
+      }
+      const medico = selectedMedico.textContent;
+      const hora = selectedHorario.textContent;
+      const fecha = fechaSpan ? fechaSpan.textContent : hoyStr();
+      const motivo = motivoSelect ? motivoSelect.value : 'Consulta general';
+      const especialidad = document.querySelector('.medico-card.activo .m-esp')?.textContent?.split('·')[0]?.trim() || 'Medicina General';
+      const pacienteActual = mockDB.users.find(u => u.rol === 'Paciente')?.nombre || 'Paciente Demo';
+      showConfirm('📅 Confirmar cita', '¿Agendar cita con ' + medico + ' el ' + fecha + ' a las ' + hora + '?',
+        '<div style="font-size:12px;"><b>Motivo:</b> ' + motivo + '<br><b>Especialidad:</b> ' + especialidad + '</div>',
+        () => {
+          agregarCitaMock(pacienteActual, medico, especialidad, fecha, hora, motivo);
+          renderizarCitas();
+          renderizarDashboardCitas();
+          mostrarToast('✅ Cita agendada para el ' + fecha + ' a las ' + hora);
+          setTimeout(() => irA('mis-citas'), 500);
+        }
+      );
+    });
+  }
+
+  // Nuevo paciente
+  const btnNuevoPaciente = document.querySelector('#mod-pacientes .btn-rol');
+  if (btnNuevoPaciente) {
+    btnNuevoPaciente.addEventListener('click', function() {
+      showConfirm('➕ Nuevo paciente', 'Ingresa los datos del paciente',
+        '<div class="form-group"><label>Nombre completo</label><input type="text" id="np-nombre" placeholder="Ej: Juan Pérez" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>' +
+        '<div class="form-group"><label>DNI</label><input type="text" id="np-dni" placeholder="12345678" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>' +
+        '<div class="form-group"><label>Teléfono</label><input type="text" id="np-tel" placeholder="999 888 777" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>' +
+        '<div class="form-group"><label>Email</label><input type="email" id="np-email" placeholder="correo@ejemplo.com" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>' +
+        '<div class="form-group"><label>Médico tratante</label><select id="np-medico" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;">' +
+          mockDB.users.filter(u => u.rol === 'Médico').map(m => '<option>' + m.nombre + '</option>').join('') +
+        '</select></div>',
+        () => {
+          const nom = document.getElementById('np-nombre')?.value?.trim();
+          const dni = document.getElementById('np-dni')?.value?.trim();
+          const tel = document.getElementById('np-tel')?.value?.trim();
+          const email = document.getElementById('np-email')?.value?.trim();
+          const med = document.getElementById('np-medico')?.value;
+          if (!nom || !dni) { mostrarToast('⚠️ Nombre y DNI son obligatorios'); return; }
+          const p = agregarPacienteMock(nom, dni, tel, email, med);
+          if (p) { renderizarPacientes(); mostrarToast('✅ Paciente ' + nom + ' registrado'); }
+        }
+      );
+    });
+  }
+
+  // Nuevo usuario
+  const btnNuevoUsuario = document.querySelector('#mod-seguridad .btn-rol');
+  if (btnNuevoUsuario) {
+    btnNuevoUsuario.addEventListener('click', function() {
+      showConfirm('🔑 Nuevo usuario', 'Ingresa los datos del nuevo usuario',
+        '<div class="form-group"><label>Nombre completo</label><input type="text" id="nu-nombre" placeholder="Nombre completo" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>' +
+        '<div class="form-group"><label>Email</label><input type="email" id="nu-email" placeholder="correo@clinica.pe" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>' +
+        '<div class="form-group"><label>DNI</label><input type="text" id="nu-dni" placeholder="12345678" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>' +
+        '<div class="form-group"><label>Rol</label><select id="nu-rol" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"><option>Médico</option><option>Paciente</option><option>Administrativo</option></select></div>' +
+        '<div class="form-group"><label>Contraseña</label><input type="password" id="nu-pass" placeholder="Mínimo 8 caracteres" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--gris-borde);font-size:13px;"></div>',
+        () => {
+          const nom = document.getElementById('nu-nombre')?.value?.trim();
+          const email = document.getElementById('nu-email')?.value?.trim();
+          const dni = document.getElementById('nu-dni')?.value?.trim();
+          const rol = document.getElementById('nu-rol')?.value;
+          const pass = document.getElementById('nu-pass')?.value;
+          if (!nom || !email || !pass || pass.length < 8) { mostrarToast('⚠️ Completa todos los campos. Contraseña mínimo 8 caracteres.'); return; }
+          if (mockDB.users.some(u => u.email === email)) { mostrarToast('⚠️ El email ya existe'); return; }
+          mockDB.users.push({ id:'U-'+String(mockDB.nextId.user++).padStart(3,'0'), nombre:nom, email, dni, telefono:'—', rol, password:pass, ultimoAcceso:'—', estado:'Activo' });
+          renderizarUsuarios();
+          mostrarToast('✅ Usuario ' + nom + ' creado');
+        }
+      );
+    });
+  }
+}
+
+// ====================================================================
+// ══ INIT ══
+// ====================================================================
+// Extend existing functions
+const _originalAplicarRol = aplicarRol;
+aplicarRol = function(rol, nombre) {
+  _originalAplicarRol(rol, nombre);
+  setTimeout(() => {
+    renderizarDashboardCitas();
+    renderizarMedicos();
+  }, 100);
+};
+
+// Load historial container
+document.addEventListener('DOMContentLoaded', function() {
+  inicializarEventos();
+  renderizarDashboardCitas();
+  renderizarMedicos();
+  renderizarLogsAccesos();
+});
+
+// Initialize after page load
+setTimeout(() => {
+  inicializarEventos();
+  renderizarDashboardCitas();
+  renderizarMedicos();
+  renderizarLogsAccesos();
+}, 500);
+</script>
+</body>
+</html>
