@@ -157,15 +157,43 @@ export function mostrarDetalleHistorial(id) {
 }
 
 // ── Notificaciones ──
+export function actualizarBadgesNotificaciones() {
+  const noLeidas = mockDB.notifications.filter(n => n.rol === state.rolActual && !n.leida).length;
+  
+  // Actualizar topbar badge
+  const topBadge = document.querySelector('#btn-noti-top .badge') || document.querySelector('.btn-noti .badge');
+  if (topBadge) {
+    if (noLeidas > 0) {
+      topBadge.textContent = noLeidas;
+      topBadge.style.display = 'flex';
+    } else {
+      topBadge.style.display = 'none';
+    }
+  }
+  
+  // Actualizar sidebar badge si existe en el DOM
+  const sbBadge = document.getElementById('sb-badge-noti');
+  if (sbBadge) {
+    if (noLeidas > 0) {
+      sbBadge.textContent = noLeidas;
+      sbBadge.style.display = 'inline-block';
+    } else {
+      sbBadge.style.display = 'none';
+    }
+  }
+}
+
 export function renderizarNotificaciones() {
+  actualizarBadgesNotificaciones();
   const container = document.getElementById('notificaciones-container');
   if (!container) return;
-  if (mockDB.notifications.length === 0) {
-    container.innerHTML = '<div style="text-align:center;color:var(--texto-sec);padding:30px;">No hay notificaciones</div>';
+  const noLeidas = mockDB.notifications.filter(n => n.rol === state.rolActual && !n.leida);
+  if (noLeidas.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:var(--texto-sec);padding:30px;">No tienes notificaciones pendientes</div>';
     return;
   }
-  container.innerHTML = mockDB.notifications.map(n =>
-    `<div class="noti-item ${n.leida?'':'no-leida'}">
+  container.innerHTML = noLeidas.map(n =>
+    `<div class="noti-item no-leida">
       <div class="noti-icono" style="background:var(--${n.tipo==='recordatorio'?'amarillo':n.tipo==='cambio'?'rol':n.tipo==='confirmacion'?'verde':n.tipo==='cancelacion'?'rojo':'gris'}-claro);">${n.icono}</div>
       <div style="flex:1;"><div class="noti-titulo">${n.titulo}</div><div class="noti-desc">${n.descripcion}</div><div class="noti-tiempo">${n.tiempo}</div></div>
       <span class="chip ${n.chipCls}">${n.chip}</span>
@@ -174,7 +202,11 @@ export function renderizarNotificaciones() {
 }
 
 export function marcarTodasLeidas() {
-  mockDB.notifications.forEach(n => n.leida = true);
+  mockDB.notifications.forEach(n => {
+    if (n.rol === state.rolActual) {
+      n.leida = true;
+    }
+  });
   renderizarNotificaciones();
   mostrarToast('✅ Todas las notificaciones marcadas como leídas');
 }
@@ -272,7 +304,7 @@ export function renderizarUsuarios(filtroTexto) {
     `<tr><td><strong>${u.nombre}</strong></td><td>${u.email}</td><td><span class="chip ${chips[u.rol]||'chip-gris'}">${u.rol}</span></td><td>${u.ultimoAcceso}</td>
       <td><span class="chip ${estChips[u.estado]||'chip-gris'}">${u.estado}</span></td>
       <td>${u.rol==='Administrativo'?'<button class="btn-icon" style="opacity:.3;cursor:not-allowed;">🔒</button>':
-        `<button class="btn-icon" onclick="showConfirm('🔐 Cambiar estado','¿\${(u.estado==='Activo'?'Suspender':'Reactivar')} a \${u.nombre}?','',()=>{toggleEstadoUsuario('${u.id}');renderizarUsuarios();mostrarToast('✅ Usuario \${(u.estado==='Activo'?'suspendido':'reactivado')}')})">\${u.estado==='Activo'?'🔒':'🔓'}</button>`
+        `<button class="btn-icon" onclick="showConfirm('🔐 Cambiar estado','¿${u.estado==='Activo'?'Suspender':'Reactivar'} a ${u.nombre}?','',()=>{toggleEstadoUsuario('${u.id}');renderizarUsuarios();mostrarToast('✅ Usuario ${u.estado==='Activo'?'suspendido':'reactivado'}')})">${u.estado==='Activo'?'🔒':'🔓'}</button>`
       }</td></tr>`
   ).join('');
 }

@@ -3,6 +3,7 @@ import { CONFIG_ROLES, TITULOS, ACCESO_MODULOS } from './config.js';
 import { mostrarToast } from './utils.js';
 import { renderStats, renderizarModulo } from './renderers.js';
 import { renderCalendario } from './calendar.js';
+import { mockDB } from './db.js';
 
 export function irA(mod) {
   // Access control
@@ -95,14 +96,15 @@ export function actualizarBotonAtras() {
 export function aplicarRol(rol, nombreCompleto) {
   state.rolActual = rol;
   const cfg = CONFIG_ROLES[rol];
-  const mapa = { 'Paciente': '', 'Médico': 'rol-medico', 'Administrativo': 'rol-administrativo' };
+  const mapa = { 'Paciente': '', 'Médico': 'rol-medico', 'Administrativo': 'rol-administrativo', 'Gerente': 'rol-administrativo' };
   document.body.className = mapa[rol] || '';
 
-  const inis = { 'Paciente': 'PA', 'Médico': 'DR', 'Administrativo': 'AD' };
+  const inis = { 'Paciente': 'PA', 'Médico': 'DR', 'Administrativo': 'AD', 'Gerente': 'GE' };
   const nombres = { 
     'Paciente': (nombreCompleto || 'Paciente Demo'), 
     'Médico': (nombreCompleto || 'Dr. Demo García'), 
-    'Administrativo': (nombreCompleto || 'Admin Demo') 
+    'Administrativo': (nombreCompleto || 'Admin Demo'),
+    'Gerente': (nombreCompleto || 'Gerente General')
   };
 
   // Sidebar elements updates
@@ -114,9 +116,9 @@ export function aplicarRol(rol, nombreCompleto) {
 
   if (sbAvatar) sbAvatar.textContent = inis[rol];
   if (sbNombre) sbNombre.textContent = nombres[rol];
-  if (sbRol) sbRol.textContent = rol;
+  if (sbRol) sbRol.textContent = rol === 'Gerente' ? 'Gerente' : rol;
   if (topAvatar) topAvatar.textContent = inis[rol];
-  if (rolPill) rolPill.textContent = rol;
+  if (rolPill) rolPill.textContent = rol === 'Gerente' ? 'Gerente' : rol;
 
   // Welcome banner elements updates
   const h = new Date().getHours();
@@ -128,7 +130,7 @@ export function aplicarRol(rol, nombreCompleto) {
   if (wEl) wEl.innerHTML = `¡${saludo}! <span id="welcome-nombre">${nombres[rol]}</span>`;
   
   const wSub = document.getElementById('welcome-sub');
-  if (wSub) wSub.innerHTML = `Has iniciado sesión como <strong id="welcome-rol-txt">${rol}</strong> — Tema de color adaptado automáticamente.`;
+  if (wSub) wSub.innerHTML = `Has iniciado sesión como <strong id="welcome-rol-txt">${rol === 'Gerente' ? 'Gerente' : rol}</strong> — Tema de color adaptado automáticamente.`;
   
   const wAv = document.getElementById('welcome-avatar');
   if (wAv) wAv.textContent = inis[rol];
@@ -140,7 +142,13 @@ export function aplicarRol(rol, nombreCompleto) {
     cfg.nav.forEach(sec => {
       html += `<div class="nav-label">${sec.label}</div>`;
       sec.items.forEach(item => {
-        const badge = item.badge ? `<span class="nav-badge">${item.badge}</span>` : '';
+        let badge = '';
+        if (item.id === 'notificaciones') {
+          const noLeidas = mockDB.notifications.filter(n => !n.leida).length;
+          badge = noLeidas > 0 ? `<span class="nav-badge" id="sb-badge-noti">${noLeidas}</span>` : '';
+        } else {
+          badge = item.badge ? `<span class="nav-badge">${item.badge}</span>` : '';
+        }
         html += `<div class="nav-item" onclick="irA('${item.id}')">${item.icon} ${item.texto}${badge}</div>`;
       });
     });

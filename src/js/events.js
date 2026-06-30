@@ -67,7 +67,11 @@ export function iniciarSesion() {
   renderizarLogsAccesos();
 
   // Store user for 2FA
-  state.pendingLogin = { rol, nombre: usuario.nombre, email: usuario.email };
+  state.pendingLogin = { 
+    rol: usuario.esGerente ? 'Gerente' : rol, 
+    nombre: usuario.nombre, 
+    email: usuario.email 
+  };
   const targetEmailSpan = document.getElementById('codigo-email-destino');
   if (targetEmailSpan) targetEmailSpan.textContent = '✉️ ' + email;
   
@@ -114,11 +118,11 @@ export function validar2FA() {
   const bIcon = document.getElementById('bienvenida-icono');
   const bTitle = document.getElementById('bienvenida-titulo');
 
-  if (bRol) bRol.textContent = rol;
+  if (bRol) bRol.textContent = rol === 'Gerente' ? 'Gerente' : rol;
   if (bUser) bUser.textContent = nombre;
   if (bDate) bDate.textContent = new Date().toLocaleDateString('es-PE', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 
-  const iconos = { 'Paciente':'👋', 'Médico':'🩺', 'Administrativo':'🛡️' };
+  const iconos = { 'Paciente':'👋', 'Médico':'🩺', 'Administrativo':'🛡️', 'Gerente':'💼' };
   if (bIcon) bIcon.textContent = iconos[rol] || '👋';
   if (bTitle) bTitle.textContent = `¡Bienvenido/a, ${nombre}!`;
 
@@ -137,7 +141,11 @@ export function cerrarBienvenida() {
   const modalBienvenida = document.getElementById('modal-bienvenida');
   if (modalBienvenida) modalBienvenida.classList.remove('visible');
   state.navHistory = [];
-  irADirecto('dashboard');
+  if (state.rolActual === 'Gerente') {
+    irADirecto('seguridad');
+  } else {
+    irADirecto('dashboard');
+  }
 }
 
 export function registrarCuenta() {
@@ -273,6 +281,7 @@ export function simularAlertarMedicosCancelaciones() {
       afectados.forEach(m => {
         const n = {
           id:'N-' + String(mockDB.nextId.notification++).padStart(3,'0'),
+          rol:'Médico',
           tipo:'alerta', titulo:'Cancelación reportada', descripcion:'Se ha notificado a ' + m + ' sobre cancelaciones en su agenda.', tiempo:'Hace unos segundos',
           leida:false, icono:'📢', chip:'Alerta', chipCls:'chip-rojo'
         };
@@ -458,6 +467,36 @@ export function inicializarEventos() {
       );
     });
   }
+
+  // Bindeo del formulario de Login
+  const btnLoginSubmit = document.getElementById('btn-login-submit');
+  if (btnLoginSubmit) {
+    const newBtn = btnLoginSubmit.cloneNode(true);
+    if (btnLoginSubmit.parentNode) {
+      btnLoginSubmit.parentNode.replaceChild(newBtn, btnLoginSubmit);
+    }
+    newBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      iniciarSesion();
+    });
+  }
+
+  const linkIrRegistro = document.getElementById('link-ir-registro');
+  if (linkIrRegistro) {
+    const newLink = linkIrRegistro.cloneNode(true);
+    if (linkIrRegistro.parentNode) {
+      linkIrRegistro.parentNode.replaceChild(newLink, linkIrRegistro);
+    }
+    newLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      irA('registro');
+    });
+  }
+
+  const selectRol = document.getElementById('select-rol');
+  if (selectRol) {
+    selectRol.addEventListener('change', previewRol);
+  }
 }
 
 export function cerrarModalRegistro() {
@@ -479,5 +518,20 @@ export function previewRol() {
   const r = selectRol ? selectRol.value : 'Paciente';
   const mapa = { 'Paciente': '', 'Médico': 'rol-medico', 'Administrativo': 'rol-administrativo' };
   document.body.className = mapa[r] || '';
+
+  const emailInput = document.getElementById('login-email');
+  const passInput = document.getElementById('login-pass');
+  if (emailInput && passInput) {
+    if (r === 'Paciente') {
+      emailInput.value = 'm.garcia@gmail.com';
+      passInput.value = '12345678';
+    } else if (r === 'Médico') {
+      emailInput.value = 'c.mendoza@clinica.pe';
+      passInput.value = '12345678';
+    } else if (r === 'Administrativo') {
+      emailInput.value = 'admin@clinica.pe';
+      passInput.value = '12345678';
+    }
+  }
 }
 

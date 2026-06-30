@@ -70,7 +70,8 @@ import {
   abrirModalReprogramar,
   renderizarDashboardCitas,
   renderizarMedicos,
-  renderizarLogsAccesos
+  renderizarLogsAccesos,
+  renderizarUsuarios
 } from './js/renderers.js';
 import { 
   iniciarSesion, 
@@ -90,6 +91,7 @@ import {
   abrirModal,
   previewRol
 } from './js/events.js';
+import { toggleEstadoUsuario } from './js/db.js';
 
 // 5. Expose Navigation and Event Logics to the global window object (HTML click bridge)
 window.irA = irA;
@@ -119,6 +121,8 @@ window.cerrarModalRegistro = cerrarModalRegistro;
 window.cerrarModal = cerrarModal;
 window.abrirModal = abrirModal;
 window.previewRol = previewRol;
+window.toggleEstadoUsuario = toggleEstadoUsuario;
+window.renderizarUsuarios = renderizarUsuarios;
 
 // 6. Extend aplicarRol to trigger initial renders
 const aplicarRol = function(rol, nombre) {

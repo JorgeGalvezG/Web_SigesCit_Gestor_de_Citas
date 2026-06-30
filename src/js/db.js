@@ -12,7 +12,8 @@ export const mockDB = {
     { id:'U-007', nombre:'Ana Huanca Flores', email:'a.huanca@gmail.com', dni:'52007813', telefono:'999111333', rol:'Paciente', password:'12345678', ultimoAcceso:'Hace 1 semana', estado:'Activo' },
     { id:'U-008', nombre:'Carmen Solis Díaz', email:'c.solis@gmail.com', dni:'61450022', telefono:'999222444', rol:'Paciente', password:'12345678', ultimoAcceso:'Hoy 10:15', estado:'Activo' },
     { id:'U-009', nombre:'Luis Paredes', email:'l.paredes@clinica.pe', dni:'43456789', telefono:'999555777', rol:'Médico', password:'12345678', ultimoAcceso:'Ayer 14:00', estado:'Activo' },
-    { id:'U-010', nombre:'María Ríos', email:'m.rios@clinica.pe', dni:'44567890', telefono:'999666888', rol:'Médico', password:'12345678', ultimoAcceso:'Hoy 06:50', estado:'Activo' }
+    { id:'U-010', nombre:'María Ríos', email:'m.rios@clinica.pe', dni:'44567890', telefono:'999666888', rol:'Médico', password:'12345678', ultimoAcceso:'Hoy 06:50', estado:'Activo' },
+    { id:'U-011', nombre:'Gerente General', email:'gerente@clinica.pe', dni:'87654321', telefono:'999444555', rol:'Administrativo', password:'12345678', ultimoAcceso:'Hoy 09:00', estado:'Activo', esGerente: true }
   ],
   patients: [
     { id:'P-001', nombre:'María García López', dni:'45231890', telefono:'999555666', email:'m.garcia@gmail.com', ultimaConsulta:'12 May 2025', proximaCita:'28 Jun 2025', medicoTratante:'Dr. Mendoza', estado:'Activo',  fechaReg:'10 Ene 2024' },
@@ -42,11 +43,27 @@ export const mockDB = {
     { id:'H-004', paciente:'Luis Torres Vega', fecha:'10 Ene 2025', medico:'Dr. Carlos Mendoza', especialidad:'Medicina General', diagnostico:'Paciente no asistió a la cita programada', tratamiento:'—', resultado:'Inasistencia' }
   ],
   notifications: [
-    { id:'N-001', tipo:'recordatorio', titulo:'Recordatorio de cita mañana', descripcion:'Cita con Dr. Carlos Mendoza mañana 28 de junio 08:00 AM. Llega 10 min antes.', tiempo:'Hace 2 horas', leida:false, icono:'⏰', chip:'Nueva', chipCls:'chip-amarillo' },
-    { id:'N-002', tipo:'cambio', titulo:'Cita reprogramada', descripcion:'Tu cita con Dra. Ana Torres fue movida al 02 de julio 11:30 AM.', tiempo:'Hace 1 día', leida:false, icono:'🔄', chip:'Cambio', chipCls:'chip-azul' },
-    { id:'N-003', tipo:'confirmacion', titulo:'Cita confirmada', descripcion:'Tu cita del 10 de julio con Dr. Luis Paredes ha sido confirmada.', tiempo:'Hace 2 días', leida:false, icono:'✅', chip:'Info', chipCls:'chip-verde' },
-    { id:'N-004', tipo:'cancelacion', titulo:'Cita cancelada', descripcion:'La cita del 05 de junio con Dra. María Ríos fue cancelada.', tiempo:'Hace 3 semanas', leida:true, icono:'✕', chip:'Cancelada', chipCls:'chip-rojo' },
-    { id:'N-005', tipo:'disponible', titulo:'Resumen de consulta disponible', descripcion:'El resumen del 12 de mayo con Dr. Mendoza está listo para descargar.', tiempo:'Hace 1 mes', leida:true, icono:'📋', chip:'Archivo', chipCls:'chip-gris' }
+    // Pacientes
+    { id:'N-001', rol:'Paciente', tipo:'recordatorio', titulo:'Recordatorio de cita mañana', descripcion:'Cita con Dr. Carlos Mendoza mañana 28 de junio 08:00 AM. Llega 10 min antes.', tiempo:'Hace 2 horas', leida:false, icono:'⏰', chip:'Nueva', chipCls:'chip-amarillo' },
+    { id:'N-002', rol:'Paciente', tipo:'cambio', titulo:'Cita reprogramada', descripcion:'Tu cita con Dra. Ana Torres fue movida al 02 de julio 11:30 AM.', tiempo:'Hace 1 día', leida:false, icono:'🔄', chip:'Cambio', chipCls:'chip-azul' },
+    { id:'N-003', rol:'Paciente', tipo:'confirmacion', titulo:'Cita confirmada', descripcion:'Tu cita del 10 de julio con Dr. Luis Paredes ha sido confirmada.', tiempo:'Hace 2 días', leida:false, icono:'✅', chip:'Info', chipCls:'chip-verde' },
+    { id:'N-004', rol:'Paciente', tipo:'cancelacion', titulo:'Cita cancelada', descripcion:'La cita del 05 de junio con Dra. María Ríos fue cancelada.', tiempo:'Hace 3 semanas', leida:true, icono:'✕', chip:'Cancelada', chipCls:'chip-rojo' },
+    { id:'N-005', rol:'Paciente', tipo:'disponible', titulo:'Resumen de consulta disponible', descripcion:'El resumen del 12 de mayo con Dr. Mendoza está listo para descargar.', tiempo:'Hace 1 mes', leida:true, icono:'📋', chip:'Archivo', chipCls:'chip-gris' },
+    
+    // Médicos
+    { id:'N-006', rol:'Médico', tipo:'cambio', titulo:'Cita cancelada por paciente', descripcion:'El paciente Juan Pérez canceló su cita de mañana a las 09:00 AM.', tiempo:'Hace 1 hora', leida:false, icono:'❌', chip:'Alerta', chipCls:'chip-rojo' },
+    { id:'N-007', rol:'Médico', tipo:'recordatorio', titulo:'Nueva cita programada', descripcion:'Se agendó una cita de consulta general para el paciente Luis Torres el 05 de Julio a las 11:00 AM.', tiempo:'Hace 3 horas', leida:false, icono:'📅', chip:'Nuevo', chipCls:'chip-azul' },
+    { id:'N-008', rol:'Médico', tipo:'disponible', titulo:'Ficha clínica actualizada', descripcion:'La historia clínica de María García fue actualizada con el último informe.', tiempo:'Hace 1 día', leida:true, icono:'📋', chip:'Ficha', chipCls:'chip-gris' },
+
+    // Administrativos
+    { id:'N-009', rol:'Administrativo', tipo:'alerta', titulo:'Incidencia de puntualidad', descripcion:'Se registró una tardanza del Dr. Carlos Mendoza de 15 minutos en el turno mañana.', tiempo:'Hace 15 min', leida:false, icono:'⚠️', chip:'Incidencia', chipCls:'chip-rojo' },
+    { id:'N-010', rol:'Administrativo', tipo:'confirmacion', titulo:'Campaña de recordatorios completada', descripcion:'Se enviaron 45 recordatorios automáticos por SMS y Correo con éxito.', tiempo:'Hace 2 horas', leida:false, icono:'✅', chip:'Sistema', chipCls:'chip-verde' },
+    { id:'N-011', rol:'Administrativo', tipo:'recordatorio', titulo:'Respaldo de base de datos exitoso', descripcion:'El respaldo diario programado de la base de datos se completó correctamente.', tiempo:'Hace 6 horas', leida:true, icono:'💾', chip:'Backup', chipCls:'chip-gris' },
+
+    // Gerente
+    { id:'N-012', rol:'Gerente', tipo:'alerta', titulo:'Cambio de rol de usuario', descripcion:'Se modificó el rol de Ana Torres a Administrativo por el Gerente.', tiempo:'Hace 10 min', leida:false, icono:'🔐', chip:'Seguridad', chipCls:'chip-rojo' },
+    { id:'N-013', rol:'Gerente', tipo:'disponible', titulo:'Reporte mensual de eficiencia', descripcion:'El reporte de puntualidad y cumplimiento médico del mes está listo para revisión.', tiempo:'Hace 1 hora', leida:false, icono:'📊', chip:'Reporte', chipCls:'chip-azul' },
+    { id:'N-014', rol:'Gerente', tipo:'confirmacion', titulo:'Auditoría de accesos', descripcion:'Se detectaron 3 intentos fallidos de acceso desde una IP no registrada.', tiempo:'Hace 4 horas', leida:true, icono:'🛡️', chip:'Auditoría', chipCls:'chip-gris' }
   ],
   reminders: [
     { id:'R-001', fechaEnvio:'27 Jun 2025 08:00', paciente:'María García López', cita:'28 Jun 08:00', canal:'SMS', estado:'Entregado' },
@@ -57,15 +74,15 @@ export const mockDB = {
   ],
   accessLogs: [],
   configReminders: { antelacion:'24 horas antes', canales:'SMS y correo', reprogActivado:true, cancelActivado:true },
-  nextId: { user:11, patient:6, appointment:8, diagnosis:4, history:5, notification:6, reminder:6 }
+  nextId: { user:12, patient:6, appointment:8, diagnosis:4, history:5, notification:15, reminder:6 }
 };
 
 import { hoyStr } from './utils.js';
 
-export function agregarNotificacion(tipo, titulo, desc, icono, chip, chipCls) {
+export function agregarNotificacion(rol, tipo, titulo, desc, icono, chip, chipCls) {
   const n = {
     id: 'N-' + String(mockDB.nextId.notification++).padStart(3, '0'),
-    tipo, titulo, descripcion: desc, tiempo: 'Hace unos segundos',
+    rol, tipo, titulo, descripcion: desc, tiempo: 'Hace unos segundos',
     leida: false, icono: icono || '📢', chip: chip || 'Nueva', chipCls: chipCls || 'chip-amarillo'
   };
   mockDB.notifications.unshift(n);
@@ -82,7 +99,7 @@ export function agregarCitaMock(paciente, medico, especialidad, fecha, hora, mot
     estado: 'Pendiente', registro: '—'
   };
   mockDB.appointments.push(cita);
-  agregarNotificacion('pendiente', 'Cita registrada', 'Tu cita con ' + medico + ' el ' + fecha + ' a las ' + hora + ' está pendiente de confirmación.', '📅', 'Pendiente', 'chip-amarillo');
+  agregarNotificacion('Paciente', 'pendiente', 'Cita registrada', 'Tu cita con ' + medico + ' el ' + fecha + ' a las ' + hora + ' está pendiente de confirmación.', '📅', 'Pendiente', 'chip-amarillo');
   return cita;
 }
 
@@ -91,7 +108,7 @@ export function cancelarCitaMock(idCita, motivo) {
   if (!cita) return false;
   cita.estado = 'Cancelada';
   cita.registro = motivo;
-  agregarNotificacion('cancelacion', 'Cita cancelada', 'La cita del ' + cita.fecha + ' con ' + cita.medico + ' fue cancelada. Motivo: ' + motivo, '✕', 'Cancelada', 'chip-rojo');
+  agregarNotificacion('Paciente', 'cancelacion', 'Cita cancelada', 'La cita del ' + cita.fecha + ' con ' + cita.medico + ' fue cancelada. Motivo: ' + motivo, '✕', 'Cancelada', 'chip-rojo');
   return true;
 }
 
@@ -101,7 +118,7 @@ export function reprogramarCitaMock(idCita, nuevaFecha, nuevaHora) {
   cita.fecha = nuevaFecha;
   cita.hora = nuevaHora;
   cita.estado = 'Reprogramada';
-  agregarNotificacion('cambio', 'Cita reprogramada', 'Tu cita con ' + cita.medico + ' fue movida al ' + nuevaFecha + ' ' + nuevaHora + '.', '🔄', 'Cambio', 'chip-azul');
+  agregarNotificacion('Paciente', 'cambio', 'Cita reprogramada', 'Tu cita con ' + cita.medico + ' fue movida al ' + nuevaFecha + ' ' + nuevaHora + '.', '🔄', 'Cambio', 'chip-azul');
   return true;
 }
 
@@ -109,7 +126,7 @@ export function confirmarCitaMock(idCita) {
   const cita = mockDB.appointments.find(c => c.id === idCita);
   if (!cita) return false;
   cita.estado = 'Confirmada';
-  agregarNotificacion('confirmacion', 'Cita confirmada', 'Tu cita del ' + cita.fecha + ' con ' + cita.medico + ' ha sido confirmada.', '✅', 'Confirmada', 'chip-verde');
+  agregarNotificacion('Paciente', 'confirmacion', 'Cita confirmada', 'Tu cita del ' + cita.fecha + ' con ' + cita.medico + ' ha sido confirmada.', '✅', 'Confirmada', 'chip-verde');
   return true;
 }
 
@@ -118,7 +135,7 @@ export function rechazarCitaMock(idCita) {
   if (!cita) return false;
   cita.estado = 'Rechazada';
   cita.registro = 'Rechazada por el médico';
-  agregarNotificacion('cancelacion', 'Cita rechazada', 'La cita del ' + cita.fecha + ' con ' + cita.medico + ' fue rechazada. Contacta al médico para más detalles.', '✕', 'Rechazada', 'chip-rojo');
+  agregarNotificacion('Paciente', 'cancelacion', 'Cita rechazada', 'La cita del ' + cita.fecha + ' con ' + cita.medico + ' fue rechazada. Contacta al médico para más detalles.', '✕', 'Rechazada', 'chip-rojo');
   return true;
 }
 
@@ -149,7 +166,7 @@ export function guardarDiagnosticoMock(paciente, medico, fecha, diagnostico, tra
     paciente, fecha, medico, especialidad: '—',
     diagnostico, tratamiento, resultado: 'Atendida'
   });
-  agregarNotificacion('disponible', 'Atención registrada', 'El diagnóstico de ' + paciente + ' ha sido registrado correctamente.', '🩺', 'Completado', 'chip-verde');
+  agregarNotificacion('Paciente', 'disponible', 'Atención registrada', 'El diagnóstico de ' + paciente + ' ha sido registrado correctamente.', '🩺', 'Completado', 'chip-verde');
   return d;
 }
 
