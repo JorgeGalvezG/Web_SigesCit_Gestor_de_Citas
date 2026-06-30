@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -294,10 +293,8 @@
 </head>
 <body>
 
-<!-- LÍNEA INDICADOR ROL -->
 <div id="rol-indicator" style="position:fixed;top:0;left:0;right:0;z-index:999;"></div>
 
-<!-- SIDEBAR -->
 <aside id="sidebar">
   <div class="sidebar-logo">
     <h1>🏥 SIGESCIT</h1>
@@ -311,12 +308,10 @@
     </div>
   </div>
   <nav id="nav-menu">
-    <!-- Se genera por JS según rol -->
-  </nav>
+    </nav>
   <div class="sidebar-footer">v1.0 — SIGESCIT 2025</div>
 </aside>
 
-<!-- MAIN -->
 <div id="main">
   <div id="rol-indicator-top" style="height:3px;background:var(--sidebar-bg);transition:background .4s;"></div>
   <div class="topbar">
@@ -340,7 +335,6 @@
       </button>
     </div>
 
-    <!-- ══ LOGIN ══ -->
     <div id="mod-login" class="modulo">
       <div class="login-card">
         <div class="login-logo">
@@ -377,7 +371,6 @@
       </div>
     </div>
 
-    <!-- ══ REGISTRO ══ -->
     <div id="mod-registro" class="modulo">
       <div class="reg-card">
         <h2>Crear nueva cuenta</h2>
@@ -400,7 +393,6 @@
       </div>
     </div>
 
-    <!-- ══ DASHBOARD ══ -->
     <div id="mod-dashboard" class="modulo">
       <div class="welcome-banner">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
@@ -435,7 +427,6 @@
       </div>
     </div>
 
-    <!-- ══ AGENDAR ══ -->
     <div id="mod-agendar" class="modulo">
       <div class="agendar-grid">
         <div>
@@ -489,7 +480,6 @@
       </div>
     </div>
 
-    <!-- ══ MIS CITAS ══ -->
     <div id="mod-mis-citas" class="modulo">
       <div class="tabla-card">
         <div class="tabla-header">
@@ -508,7 +498,6 @@
       </div>
     </div>
 
-    <!-- ══ HISTORIAL ══ -->
     <div id="mod-historial" class="modulo">
       <div class="sec-header"><div><h2>Historial de atenciones</h2><p>Registro completo de consultas anteriores</p></div>
         <div style="display:flex;gap:8px;">
@@ -521,13 +510,11 @@
       <div id="historial-container"></div>
     </div>
 
-    <!-- ══ NOTIFICACIONES ══ -->
     <div id="mod-notificaciones" class="modulo">
       <div class="sec-header"><div><h2>Centro de notificaciones</h2><p>Recordatorios y avisos del sistema</p></div><button class="btn-sec" style="font-size:11px;" onclick="marcarTodasLeidas()">Marcar todas como leídas</button></div>
       <div class="noti-lista" id="notificaciones-container"></div>
     </div>
 
-    <!-- ══ ADMIN: EFICIENCIA MÉDICA ══ -->
     <div id="mod-eficiencia" class="modulo">
       <div class="sec-header"><div><h2>📊 Eficiencia operativa del cuerpo médico</h2><p>Puntualidad, cumplimiento de turnos y asistencia según reportes SIGESCIT</p></div>
         <select style="padding:6px 10px;border-radius:8px;border:1px solid var(--gris-borde);font-size:12px;background:var(--gris);" onchange="mostrarToast('📊 Filtrando período...')"><option>Junio 2025</option><option>Mayo 2025</option><option>Abril 2025</option></select>
@@ -551,7 +538,6 @@
       </div>
     </div>
 
-    <!-- ══ ADMIN: GESTIÓN DE PACIENTES ══ -->
     <div id="mod-pacientes" class="modulo">
       <div class="sec-header"><div><h2>👥 Gestión de pacientes</h2><p>Registro, atención al cliente y programación de citas</p></div>
         <button class="btn-rol" style="font-size:12px;padding:8px 16px;" onclick="mostrarToast('➕ Formulario de nuevo paciente abierto')">+ Nuevo paciente</button>
@@ -575,7 +561,6 @@
       </div>
     </div>
 
-    <!-- ══ ADMIN: SEGURIDAD Y ROLES ══ -->
     <div id="mod-seguridad" class="modulo">
       <div class="sec-header"><div><h2>🔐 Seguridad y gestión de roles</h2><p>Administración de la matriz de roles, permisos y seguridad de la base de datos</p></div>
         <button class="btn-rol" style="font-size:12px;padding:8px 16px;" onclick="mostrarToast('🔑 Abriendo formulario de nuevo usuario...')">+ Nuevo usuario</button>
@@ -587,7 +572,6 @@
         <div class="stat-card c-amarillo"><div class="lbl">BD — Último backup</div><div class="num" style="font-size:17px;">Hoy</div><div class="sub" style="color:var(--verde);">✔ 03:00 AM automático</div></div>
       </div>
 
-      <!-- Matriz de permisos -->
       <div class="card" style="margin-bottom:16px;">
         <h3>Matriz de roles y permisos</h3>
         <div class="perms-grid">
@@ -627,7 +611,6 @@
         </div>
       </div>
 
-      <!-- Usuarios del sistema -->
       <div class="tabla-card" style="margin-bottom:16px;">
         <div class="tabla-header"><h3>Usuarios registrados en el sistema</h3><input class="buscador" placeholder="🔍 Buscar usuario..."></div>
         <table>
@@ -636,7 +619,6 @@
         </table>
       </div>
 
-      <!-- Registro de accesos -->
       <div class="card">
         <h3>📋 Registro de accesos al sistema</h3>
         <div style="font-size:11px;color:var(--texto-sec);margin-bottom:10px;">Últimos intentos de inicio de sesión registrados.</div>
@@ -644,7 +626,6 @@
       </div>
     </div>
 
-    <!-- ══ MÉDICO: AGENDA DEL MÉDICO ══ -->
     <div id="mod-agenda-medico" class="modulo">
       <div class="sec-header"><div><h2>📋 Agenda del día</h2><p>Pacientes asignados para hoy — Confirma o rechaza las citas pendientes</p></div>
         <span style="font-size:12px;color:var(--texto-sec);" id="agenda-fecha">28 de junio de 2025</span>
@@ -668,7 +649,6 @@
       </div>
     </div>
 
-    <!-- ══ MÉDICO: REGISTRAR DIAGNÓSTICO ══ -->
     <div id="mod-diagnostico" class="modulo">
       <div class="card" style="max-width:700px;margin:0 auto;">
         <h2 style="font-size:17px;font-weight:700;margin-bottom:4px;">🩺 Registrar atención médica</h2>
@@ -694,7 +674,6 @@
       </div>
     </div>
 
-    <!-- ══ GESTIONAR RECORDATORIOS ══ -->
     <div id="mod-recordatorios" class="modulo">
       <div class="sec-header"><div><h2>⏰ Gestión de recordatorios</h2><p>Configuración e historial de recordatorios automáticos enviados a pacientes</p></div>
         <select style="padding:6px 10px;border-radius:8px;border:1px solid var(--gris-borde);font-size:12px;background:var(--gris);"><option>Todos los tipos</option><option>SMS</option><option>Correo electrónico</option><option>Ambos</option></select>
@@ -727,11 +706,7 @@
       </div>
     </div>
 
-  </div><!-- /contenido -->
-</div><!-- /main -->
-
-<!-- MODAL CANCELAR -->
-<div class="modal-overlay" id="modal-cancelar">
+  </div></div><div class="modal-overlay" id="modal-cancelar">
   <div class="modal">
     <h3>⚠️ Cancelar cita</h3>
     <p>¿Estás seguro? El médico será notificado automáticamente y quedará en el historial.</p>
@@ -743,7 +718,6 @@
   </div>
 </div>
 
-<!-- MODAL REPROGRAMAR -->
 <div class="modal-overlay" id="modal-reprogramar">
   <div class="modal">
     <h3>✏️ Reprogramar cita</h3>
@@ -757,7 +731,6 @@
   </div>
 </div>
 
-<!-- MODAL REGISTRO EXITOSO -->
 <div class="modal-overlay" id="modal-registro-exito">
   <div class="modal modal-bienvenida">
     <div class="bienvenida-header">
@@ -771,7 +744,6 @@
   </div>
 </div>
 
-<!-- MODAL 2FA / VERIFICACIÓN DE CORREO -->
 <div class="modal-overlay" id="modal-2fa">
   <div class="modal modal-2fa">
     <div class="icono">📧</div>
@@ -789,7 +761,6 @@
   </div>
 </div>
 
-<!-- MODAL BIENVENIDA / SESIÓN INICIADA -->
 <div class="modal-overlay" id="modal-bienvenida">
   <div class="modal modal-bienvenida">
     <div class="bienvenida-header">
@@ -810,7 +781,6 @@
 
 <div id="toast"></div>
 
-<!-- MODAL CONFIRMACIÓN GENÉRICO -->
 <div class="modal-overlay" id="modal-confirmar">
   <div class="modal">
     <h3 id="confirm-titulo">¿Confirmar acción?</h3>
@@ -825,6 +795,7 @@
 
 <script>
   let rolActual = 'Paciente';
+  let nombreUsuarioActual = 'Paciente Demo'; // VARIABLE NUEVA para guardar al usuario activo
   let moduloActual = 'login';
   let mesActual = new Date(2025, 5, 1);
 
@@ -926,11 +897,12 @@
     document.body.className = mapa[rol];
 
     const inis = { 'Paciente':'PA', 'Médico':'DR', 'Administrativo':'AD' };
-    const nombres = { 'Paciente': (nombreCompleto || 'Paciente Demo'), 'Médico': (nombreCompleto || 'Dr. Demo García'), 'Administrativo': (nombreCompleto || 'Admin Demo') };
+    const nombres = { 'Paciente': (nombreCompleto || 'Paciente Demo'), 'Médico': (nombreCompleto || 'Carlos Mendoza'), 'Administrativo': (nombreCompleto || 'Admin Demo') };
+    nombreUsuarioActual = nombres[rol]; // Guardar globalmente al loguearse
 
     // Sidebar
     document.getElementById('sb-avatar').textContent = inis[rol];
-    document.getElementById('sb-nombre').textContent = nombres[rol];
+    document.getElementById('sb-nombre').textContent = (rol==='Médico' && !nombreCompleto ? 'Dr. ' : '') + nombres[rol];
     document.getElementById('sb-rol').textContent = rol;
     document.getElementById('top-avatar').textContent = inis[rol];
     document.getElementById('rol-pill').textContent = rol;
@@ -941,7 +913,7 @@
     if (h >= 12 && h < 18) saludo = 'Buenas tardes';
     else if (h >= 18) saludo = 'Buenas noches';
     const wEl = document.getElementById('welcome-saludo');
-    if (wEl) wEl.innerHTML = `¡${saludo}! <span id="welcome-nombre">${nombres[rol]}</span>`;
+    if (wEl) wEl.innerHTML = `¡${saludo}! <span id="welcome-nombre">${(rol==='Médico' && !nombreCompleto ? 'Dr. ' : '') + nombres[rol]}</span>`;
     const wSub = document.getElementById('welcome-sub');
     if (wSub) wSub.innerHTML = `Has iniciado sesión como <strong id="welcome-rol-txt">${rol}</strong> — Tema de color adaptado automáticamente.`;
     const wAv = document.getElementById('welcome-avatar');
@@ -1114,12 +1086,12 @@
     document.getElementById('mod-login').classList.remove('visible');
 
     document.getElementById('bienvenida-rol').textContent = rol;
-    document.getElementById('bienvenida-usuario').textContent = nombre;
+    document.getElementById('bienvenida-usuario').textContent = (rol==='Médico' && !nombre.includes('Dr') ? 'Dr. ' : '') + nombre;
     document.getElementById('bienvenida-fecha').textContent = new Date().toLocaleDateString('es-PE', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 
     const iconos = { 'Paciente':'👋', 'Médico':'🩺', 'Administrativo':'🛡️' };
     document.getElementById('bienvenida-icono').textContent = iconos[rol] || '👋';
-    document.getElementById('bienvenida-titulo').textContent = `¡Bienvenido/a, ${nombre}!`;
+    document.getElementById('bienvenida-titulo').textContent = `¡Bienvenido/a, ${(rol==='Médico' && !nombre.includes('Dr') ? 'Dr. ' : '') + nombre}!`;
 
     document.getElementById('modal-bienvenida').classList.add('visible');
   }
@@ -1590,12 +1562,21 @@ function renderizarHistorial(filtroTexto, filtroEspecialidad) {
   const container = document.getElementById('historial-container');
   if (!container) return;
   let data = [...mockDB.medicalHistory];
+
+  // FILTRO: Solo mostrar los registros del médico actual cuando el rol es "Médico"
+  if (rolActual === 'Médico') {
+    const nombreLimpio = nombreUsuarioActual.replace('Dr. ', '').replace('Dra. ', '').trim();
+    data = data.filter(h => h.medico.includes(nombreLimpio) || nombreLimpio.includes(h.medico.replace('Dr. ', '').replace('Dra. ', '').trim()));
+  }
+
   if (filtroTexto) data = filtrarDatos(data, filtroTexto, ['paciente','medico','diagnostico']);
   if (filtroEspecialidad && filtroEspecialidad !== 'Todas') data = data.filter(h => h.especialidad === filtroEspecialidad);
+  
   if (data.length === 0) {
     container.innerHTML = '<div style="text-align:center;color:var(--texto-sec);padding:30px;">No hay registros en el historial</div>';
     return;
   }
+
   container.innerHTML = data.map(h => {
     const partes = h.fecha.split(' ');
     const dia = partes[0];
@@ -1605,9 +1586,13 @@ function renderizarHistorial(filtroTexto, filtroEspecialidad) {
     const colorDia = esInasistencia ? 'style="color:var(--rojo);"' : '';
     const colorMes = esInasistencia ? 'style="color:var(--rojo);"' : '';
     const chipCls = esInasistencia ? 'chip-rojo' : 'chip-verde';
+
+    // AJUSTE: Muestra el nombre del paciente si lo ve el Médico, o el nombre del médico si lo ve el paciente.
+    const tituloVisual = rolActual === 'Médico' ? `${h.paciente} — ${h.especialidad}` : `${h.especialidad} — ${h.medico}`;
+
     return `<div class="hist-item">
       <div class="hist-fecha" ${bg}><div class="dia" ${colorDia}>${dia}</div><div class="mes" ${colorMes}>${mes}</div></div>
-      <div class="hist-info"><div class="hist-titulo">${h.especialidad} — ${h.medico}</div><div class="hist-sub">${h.diagnostico} · ${h.tratamiento}</div></div>
+      <div class="hist-info"><div class="hist-titulo">${tituloVisual}</div><div class="hist-sub">${h.diagnostico} · ${h.tratamiento}</div></div>
       <span class="chip ${chipCls}">${h.resultado}</span>
       <button class="btn-icon" onclick="mostrarDetalleHistorial('${h.id}')">📄 Ver</button>
     </div>`;
